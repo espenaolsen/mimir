@@ -34,7 +34,7 @@ pnpm workspace, TypeScript everywhere.
 - `server/src/http.ts`: thin Hono layer (REST + SSE `/api/events`). Security: 127.0.0.1 only, Host allow-list,
   every write must carry the app's own `Origin`. No tokens/cookies (removed on purpose).
 - `web/`: Angular 22, standalone components, signals, zoneless. Global styles in `src/styles.css`.
-  `api.ts` mirrors the server types by hand. Pages: inbox, review (Findings / Changes / Flow / Jira & scope), publish, settings,
+  `api.ts` mirrors the server types by hand. Pages: inbox, reviewed (GitHub `reviewed-by:@me` search incl. closed/merged, plus locally published reviews), review (Findings / Changes / Flow / Jira & scope), publish, settings,
   start dialog (model + reasoning effort, remembers last choice).
 
 ## Behaviour worth knowing
@@ -56,6 +56,5 @@ pnpm workspace, TypeScript everywhere.
 ## Backlog
 
 1. First run against real Copilot; fix whatever the real responses break (model list, structured-output schema). GitHub and acli (Jira) are verified working.
-2. "Reviewed" page: PRs I've reviewed earlier, including closed ones.
-3. Edit text and tags of my own comments after adding them.
-4. Maybe later: Electron shell (start the server in main, load the URL in a BrowserWindow).
+2. Edit text and tags of my own comments after adding them.
+3. Maybe later: Electron shell (start the server in main, load the URL in a BrowserWindow).

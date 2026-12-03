@@ -1,7 +1,7 @@
 // Demo mode (`pnpm dev --demo` / MIMIR_DEMO=1): fake GitHub, Jira and Copilot,
 // so the UI can be tried without any logins and nothing is ever posted.
 import type { Services } from './reviews.js';
-import type { InboxPr, PrDetails } from './types.js';
+import type { InboxPr, PrDetails, ReviewedPr } from './types.js';
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -80,7 +80,18 @@ const PRS: InboxPr[] = [
   { owner: 'demo', repo: 'elhub-exchange', number: 409, title: 'Bump Azure.Identity to 1.14.0', author: 'dependabot', url: 'https://github.com/demo/elhub-exchange/pull/409', draft: false, updatedAt: new Date(Date.now() - 26 * 3600e3).toISOString(), headSha: 'c7d8e9f', additions: 4, deletions: 4, changedFiles: 1, jiraKey: null, reasons: ['assigned'] },
 ];
 
+const REVIEWED: ReviewedPr[] = [
+  { owner: 'demo', repo: 'elhub-exchange', number: 398, title: 'Add idempotency key to settlement batches', author: 'kari-n', url: 'https://github.com/demo/elhub-exchange/pull/398', state: 'merged', updatedAt: new Date(Date.now() - 3 * 86400e3).toISOString() },
+  { owner: 'demo', repo: 'mmm-api', number: 371, title: 'Try a read-through cache for tariffs', author: 'jonas-h', url: 'https://github.com/demo/mmm-api/pull/371', state: 'closed', updatedAt: new Date(Date.now() - 9 * 86400e3).toISOString() },
+  { owner: 'demo', repo: 'elhub-exchange', number: 412, title: 'Retry Elhub settlement submissions on HTTP 429', author: 'kari-n', url: 'https://github.com/demo/elhub-exchange/pull/412', state: 'open', updatedAt: new Date(Date.now() - 4 * 3600e3).toISOString() },
+  { owner: 'demo', repo: 'convey-gateway', number: 61, title: 'Rename gateway health endpoint', author: 'ola-b', url: 'https://github.com/demo/convey-gateway/pull/61', state: 'merged', updatedAt: new Date(Date.now() - 12 * 86400e3).toISOString() },
+];
+
 export const demoServices: Services = {
+  async listReviewedPrs(isHidden) {
+    await sleep(300);
+    return REVIEWED.filter((p) => !isHidden(p.repo));
+  },
   async listMyPrs(findJiraKey, isHidden) {
     await sleep(300);
     const visible = PRS.filter((p) => !isHidden(p.repo));

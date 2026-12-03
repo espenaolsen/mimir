@@ -19,6 +19,7 @@ import { Api } from './api';
             Assigned to you
             @if (api.attentionCount() > 0) { <span class="count" [attr.aria-label]="api.attentionCount() + ' need attention'">{{ api.attentionCount() }}</span> }
           </a>
+          <a routerLink="/reviewed" routerLinkActive="active" class="nav">Reviewed</a>
           <a routerLink="/settings" routerLinkActive="active" class="nav">Settings</a>
         </nav>
       </div>

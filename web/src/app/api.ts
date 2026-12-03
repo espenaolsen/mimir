@@ -13,6 +13,10 @@ export interface InboxPr extends PrRef {
   reasons: ('review-requested' | 'assigned')[];
 }
 
+export interface ReviewedPr extends PrRef {
+  title: string; author: string; url: string; state: 'open' | 'closed' | 'merged' | null; updatedAt: string;
+}
+
 export interface ModelChoice {
   id: string; name: string; multiplier: number | null; contextWindow: number | null;
   reasoningEfforts: string[]; defaultReasoningEffort: string | null;
@@ -101,6 +105,11 @@ export class Api {
     for (const s of res.reviews) fresh[keyOf(s)] = s;
     this.summaries.set(fresh);
     return res;
+  }
+
+  /** PRs you have reviewed before. Does not touch the live summaries the inbox uses. */
+  reviewed() {
+    return this.request<{ prs: ReviewedPr[]; reviews: ReviewSummary[]; error: string | null }>('GET', '/api/reviewed');
   }
 
   models() {
