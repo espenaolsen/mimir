@@ -54,7 +54,7 @@ pnpm workspace, TypeScript everywhere.
 
 ## Backlog
 
-1. First run against real GitHub/Jira/Copilot; fix whatever the real responses break (model list, acli JSON, schema).
+1. First run against real Copilot; fix whatever the real responses break (model list, structured-output schema). GitHub and acli (Jira) are verified working.
 2. Flow tab: before/after Mermaid diagrams when control flow changes (render with mermaid.js, validate before showing).
 3. "Reviewed" page: PRs I've reviewed earlier, including closed ones.
 4. Edit text and tags of my own comments after adding them.
