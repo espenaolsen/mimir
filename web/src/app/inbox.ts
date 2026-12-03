@@ -1,11 +1,22 @@
-import { Component, computed, inject, signal, viewChild } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { Api, InboxPr, ReviewSummary, keyOf } from './api';
+import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import { Api, InboxPr, ReviewSummary, StartTarget, keyOf } from './api';
 import { StartDialog } from './start-dialog';
 
 type Filter = 'all' | 'attention' | 'new' | 'running' | 'completed';
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
+/** Accepts https://github.com/owner/repo/pull/123 (with optional trailing path/query) or owner/repo#123. */
+function parsePrLink(text: string): StartTarget | null {
+  const t = text.trim();
+  const m =
+    /^(?:https?:\/\/)?(?:www\.)?github\.com\/([\w.-]+)\/([\w.-]+)\/pull\/(\d+)(?:[/?#].*)?$/i.exec(t) ??
+    /^([\w.-]+)\/([\w.-]+)#(\d+)$/.exec(t);
+  if (!m) return null;
+  const [, owner, repo, n] = m;
+  return { owner, repo, number: Number(n), title: '', url: `https://github.com/${owner}/${repo}/pull/${n}`, headSha: '' };
+}
 
 interface Row {
   pr: InboxPr;
@@ -35,11 +46,28 @@ interface Row {
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/></svg>
             {{ loading() ? 'Loading…' : 'Refresh' }}
           </button>
+          <button class="btn" (click)="openLinkDialog()">Review PR by link</button>
           <button class="btn primary" (click)="startSelected()" [disabled]="selected().size === 0">
             Review selected ({{ selected().size }})
           </button>
         </div>
       </div>
+
+      <dialog #linkDlg aria-labelledby="link-title">
+        <form class="stack" (submit)="$event.preventDefault(); submitLink()">
+          <h2 id="link-title" style="font-size: 18px">Review a pull request by link</h2>
+          <label class="field">
+            GitHub pull request link
+            <input type="text" [value]="linkText()" (input)="linkText.set($any($event.target).value); linkError.set(null)"
+                   placeholder="https://github.com/owner/repo/pull/123" autocomplete="off" spellcheck="false" />
+          </label>
+          @if (linkError()) { <span class="error-box">{{ linkError() }}</span> }
+          <div class="row" style="justify-content: flex-end">
+            <button type="button" class="btn" (click)="linkDlg.close()">Cancel</button>
+            <button type="submit" class="btn primary" [disabled]="!linkText().trim()">Continue</button>
+          </div>
+        </form>
+      </dialog>
 
       @if (error()) { <div class="error-box" style="margin-bottom: 16px">{{ error() }}</div> }
       @if (api.jiraProjects()?.length === 0) {
@@ -147,10 +175,12 @@ interface Row {
         </table>
       </div>
       }
-      <app-start-dialog (started)="selected.set(empty())" />
+      <app-start-dialog (started)="onStarted()" />
     </main>
   `,
   styles: `
+    dialog { border: 1px solid var(--border); border-radius: 12px; padding: 20px 22px; width: min(520px, calc(100vw - 32px)); }
+    dialog::backdrop { background: rgba(22, 24, 29, 0.35); }
     table { width: 100%; border-collapse: collapse; min-width: 980px; }
     table.narrow { min-width: 640px; }
     th { text-align: left; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); padding: 12px 14px; border-bottom: 1px solid var(--border); }
@@ -219,9 +249,41 @@ export class Inbox {
   }
 
   private readonly dialog = viewChild.required(StartDialog);
+  private readonly linkDlg = viewChild.required<ElementRef<HTMLDialogElement>>('linkDlg');
+  private readonly router = inject(Router);
+  protected readonly linkText = signal('');
+  protected readonly linkError = signal<string | null>(null);
+  /** The PR chosen by link; the review page is opened once its review has been started. */
+  private linked: StartTarget | null = null;
 
-  start(prs: InboxPr[]) {
+  start(prs: StartTarget[]) {
+    this.linked = null;
     void this.dialog().open(prs);
+  }
+
+  openLinkDialog() {
+    this.linkText.set('');
+    this.linkError.set(null);
+    this.linkDlg().nativeElement.showModal();
+  }
+
+  submitLink() {
+    const target = parsePrLink(this.linkText());
+    if (!target) {
+      this.linkError.set('That does not look like a GitHub pull request link, e.g. https://github.com/owner/repo/pull/123');
+      return;
+    }
+    this.linkDlg().nativeElement.close();
+    this.linked = target;
+    void this.dialog().open([target]);
+  }
+
+  onStarted() {
+    this.selected.set(this.empty());
+    const t = this.linked;
+    this.linked = null;
+    // A PR from a link is usually not in the inbox, so show its review page instead of the list.
+    if (t) void this.router.navigate(['/pr', t.owner, t.repo, t.number]);
   }
 
   startSelected() {
