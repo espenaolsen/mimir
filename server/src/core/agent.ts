@@ -69,6 +69,14 @@ function analysisSchema(tags: string[]) {
         }),
       )
       .describe('Group every hunk into chunks of related changes, most important first. Each hunk in exactly one chunk.'),
+    flow: z
+      .strictObject({
+        caption: z.string().describe('One or two sentences: which flow changes and how.'),
+        before: z.string().nullable().describe('Mermaid flowchart of the flow before the PR, or null if the flow is new.'),
+        after: z.string().nullable().describe('Mermaid flowchart of the flow after the PR, or null if the flow was removed.'),
+      })
+      .nullable()
+      .describe('Before/after diagrams of the most important control-flow change. Null when control flow does not meaningfully change.'),
   });
 }
 
@@ -77,6 +85,8 @@ const FIXED_RULES = `Only cite line numbers that appear in the numbered diff. Ne
 Group the hunks into chunks of related changes (by intent, not by file) so a human can review one idea at a time.
 Renames, formatting, usings/imports and other changes with no behaviour change go in "mechanical" chunks.
 Use only the allowed tags. Give every finding at least one tag.
+Flow diagrams: fill "flow" only when the PR meaningfully changes control flow (new branches, retries, reordered steps, error paths, state transitions). Otherwise return null. Pick the single most important flow.
+Write "before" and "after" as Mermaid source starting with "flowchart TD". Put every node label in double quotes, e.g. A["Send request"], use only letters and digits in node ids, label decisions like B{"Status 429?"} and edges like A -->|"yes"| B. Use no other diagram types, no styling, no click handlers, no HTML. Keep each diagram under about 15 nodes and use the same wording for unchanged steps in both.
 You have no tools. Answer only with the requested structured output.`;
 
 export interface ModelChoice {

@@ -24,6 +24,10 @@ If the PR looks good, say so in the summary and return few or no findings.
 - low: worth fixing, but not blocking.
 - info: suggestion or nit.
 
+## Flow diagrams
+- When the PR meaningfully changes control flow, describe the most important flow before and after as small Mermaid diagrams (the Flow tab shows them).
+- Show decisions, loops, retries and error paths, not every line of code. Leave the flow empty for refactors, config, docs and dependency bumps.
+
 ## Comments for the author
 - Polite, specific and actionable. Explain why, and suggest a fix when you can.
 - Write in the same language as the PR description.

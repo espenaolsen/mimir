@@ -158,6 +158,25 @@ export const demoServices: Services = {
         { title: 'Tests for 429 handling', why: 'Covers the new retry behaviour.', kind: 'tests', hunkIds: ['h4'] },
         { title: 'Usings', why: 'Import changes only, no behaviour change.', kind: 'mechanical', hunkIds: ['h1'] },
       ],
+      flow: {
+        caption: 'SubmitAsync used to fail on the first error response. It now loops: a 429 is retried with exponential backoff until MaxRetries is reached.',
+        before: `flowchart TD
+  A["SubmitAsync(batch)"] --> B["Build request"]
+  B --> C["Send request to Elhub"]
+  C --> D["EnsureSuccessStatusCode"]
+  D -->|"error status"| E["Throw HttpRequestException"]
+  D -->|"success"| F["Read and return result"]`,
+        after: `flowchart TD
+  A["SubmitAsync(batch)"] --> B["Build request"]
+  B --> C["Send request to Elhub"]
+  C --> D{"Status 429 and attempts left?"}
+  D -->|"yes"| G["Log warning"]
+  G --> H["Wait 2^attempt seconds"]
+  H --> C
+  D -->|"no"| I["EnsureSuccessStatusCode"]
+  I -->|"error status"| E["Throw HttpRequestException"]
+  I -->|"success"| F["Read and return result"]`,
+      },
     };
   },
   async publishReview(ref) {

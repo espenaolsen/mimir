@@ -2,13 +2,14 @@ import { Component, computed, effect, inject, input, signal, untracked, viewChil
 import { RouterLink } from '@angular/router';
 import { Api, Finding, PrRef, ReviewRecord, keyOf } from './api';
 import { Changes } from './changes';
+import { Flow } from './flow';
 import { StartDialog } from './start-dialog';
 
-type Tab = 'findings' | 'changes' | 'jira';
+type Tab = 'findings' | 'changes' | 'flow' | 'jira';
 
 @Component({
   selector: 'app-review',
-  imports: [RouterLink, StartDialog, Changes],
+  imports: [RouterLink, StartDialog, Changes, Flow],
   template: `
     @if (record(); as r) {
       <section class="head">
@@ -50,6 +51,9 @@ type Tab = 'findings' | 'changes' | 'jira';
             </button>
             <button role="tab" [attr.aria-selected]="tab() === 'changes'" [class.on]="tab() === 'changes'" (click)="tab.set('changes')">
               Changes <span class="badge">{{ chunkBadge() }}</span>
+            </button>
+            <button role="tab" [attr.aria-selected]="tab() === 'flow'" [class.on]="tab() === 'flow'" (click)="tab.set('flow')">
+              Flow <span class="badge">{{ r.result?.flow ? '•' : '—' }}</span>
             </button>
             <button role="tab" [attr.aria-selected]="tab() === 'jira'" [class.on]="tab() === 'jira'" (click)="tab.set('jira')">
               Jira &amp; scope <span class="badge">{{ coverage() }}</span>
@@ -168,6 +172,8 @@ type Tab = 'findings' | 'changes' | 'jira';
             </div>
           } @else if (tab() === 'changes') {
             <app-changes [record]="r" [ref]="ref()" [focus]="focusFinding()" (changed)="record.set($event)" />
+          } @else if (tab() === 'flow') {
+            <app-flow [flow]="res.flow" />
           } @else {
             <div class="layout">
               <section class="card pad main">

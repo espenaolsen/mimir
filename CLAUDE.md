@@ -34,13 +34,14 @@ pnpm workspace, TypeScript everywhere.
 - `server/src/http.ts`: thin Hono layer (REST + SSE `/api/events`). Security: 127.0.0.1 only, Host allow-list,
   every write must carry the app's own `Origin`. No tokens/cookies (removed on purpose).
 - `web/`: Angular 22, standalone components, signals, zoneless. Global styles in `src/styles.css`.
-  `api.ts` mirrors the server types by hand. Pages: inbox, review (Findings / Changes / Jira & scope), publish, settings,
+  `api.ts` mirrors the server types by hand. Pages: inbox, review (Findings / Changes / Flow / Jira & scope), publish, settings,
   start dialog (model + reasoning effort, remembers last choice).
 
 ## Behaviour worth knowing
 
 - One review pass per PR (decided: no separate agents for now). The same pass returns findings, description claims,
-  acceptance-criteria coverage and chunks. `buildChunks` validates chunks so no hunk is lost or shown twice.
+  acceptance-criteria coverage, chunks and (nullable) before/after Mermaid flow diagrams. `buildChunks` validates chunks so no
+  hunk is lost or shown twice. The Flow tab lazy-loads mermaid, runs `mermaid.parse` first and shows no diagram if it fails.
 - Findings are checked against the diff; ones GitHub can't place on a line go into the review summary.
 - Every comment needs at least one tag; published comments are prefixed like `**[bug] [tests]**`.
 - "Needs attention" = review completed (or failed) and not opened since. Shown in nav, tab title and notifications.
@@ -54,8 +55,7 @@ pnpm workspace, TypeScript everywhere.
 
 ## Backlog
 
-1. First run against real GitHub/Jira/Copilot; fix whatever the real responses break (model list, acli JSON, schema).
-2. Flow tab: before/after Mermaid diagrams when control flow changes (render with mermaid.js, validate before showing).
-3. "Reviewed" page: PRs I've reviewed earlier, including closed ones.
-4. Edit text and tags of my own comments after adding them.
-5. Maybe later: Electron shell (start the server in main, load the URL in a BrowserWindow).
+1. First run against real Copilot; fix whatever the real responses break (model list, structured-output schema). GitHub and acli (Jira) are verified working.
+2. "Reviewed" page: PRs I've reviewed earlier, including closed ones.
+3. Edit text and tags of my own comments after adding them.
+4. Maybe later: Electron shell (start the server in main, load the URL in a BrowserWindow).

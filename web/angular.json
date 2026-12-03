@@ -41,6 +41,7 @@
         "build": {
           "builder": "@angular/build:application",
           "options": {
+            "allowedCommonJsDependencies": ["@braintree/sanitize-url", "cytoscape-cose-bilkent", "cytoscape-fcose", "dayjs", "dayjs/plugin/*", "elkjs"],
             "browser": "src/main.ts",
             "tsConfig": "tsconfig.app.json",
             "assets": [
