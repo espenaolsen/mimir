@@ -27,6 +27,9 @@ type Tab = 'findings' | 'changes' | 'flow' | 'jira';
                   <span>{{ pr.files.length }} files</span>
                   @if (r.jira) { <span class="pill" style="background: var(--accent-soft); color: var(--accent-dark)"><span class="mono">{{ r.jira.key }}</span> · {{ r.jira.status }}</span> }
                   <span>Model: {{ r.model ?? "Copilot's default" }}{{ r.reasoningEffort ? ' (' + r.reasoningEffort + ')' : '' }}</span>
+                  @if (r.usage; as u) {
+                    <span [title]="u.calls + ' model call(s). Cost in money is not reported by Copilot.'">Used: {{ u.models.join(', ') || 'unknown model' }} · {{ u.totalTokens.toLocaleString() }} tokens ({{ u.inputTokens.toLocaleString() }} in, {{ u.outputTokens.toLocaleString() }} out)</span>
+                  }
                   @if (r.result) { <a [href]="api.promptUrl(ref())" target="_blank" rel="noopener">Show prompt</a> }
                 </div>
                 <details class="desc">

@@ -148,6 +148,17 @@ export interface PublishedReview {
   headSha: string;
 }
 
+/** Token usage summed over all model calls of one review, as reported by the Copilot SDK. No money: the SDK reports none. */
+export interface ReviewUsage {
+  inputTokens: number;
+  outputTokens: number;
+  totalTokens: number;
+  /** Number of model calls. */
+  calls: number;
+  /** Models the SDK reported actually serving the calls (usually one). */
+  models: string[];
+}
+
 export interface ReviewRecord extends PrRef {
   title: string;
   url: string;
@@ -158,6 +169,8 @@ export interface ReviewRecord extends PrRef {
   /** Model and reasoning effort chosen when the review was started (null = Copilot's default). */
   model: string | null;
   reasoningEffort: string | null;
+  /** Absent on reviews stored before usage tracking, and null when the SDK reported nothing. */
+  usage?: ReviewUsage | null;
   queuedAt: string;
   completedAt: string | null;
   /** Last time you opened the completed review. */

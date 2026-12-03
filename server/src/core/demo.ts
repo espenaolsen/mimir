@@ -132,9 +132,12 @@ export const demoServices: Services = {
   async getRepoInstructions() {
     return null;
   },
-  async analyse() {
+  async analyse(input) {
     await sleep(4000 + Math.random() * 4000);
-    return {
+    const inputTokens = 18000 + Math.floor(Math.random() * 6000);
+    const outputTokens = 2500 + Math.floor(Math.random() * 1500);
+    const usage = { inputTokens, outputTokens, totalTokens: inputTokens + outputTokens, calls: 1, models: [input.model ?? 'demo-balanced'] };
+    return { usage, analysis: {
       summary: 'Adds a retry loop for 429 responses. The approach is right, but the request message is reused across attempts, which throws on the first retry.',
       descriptionClaims: [
         { claim: 'Retries submissions that get 429', status: 'implemented', evidence: 'SettlementClient.cs:75-88' },
@@ -177,7 +180,7 @@ export const demoServices: Services = {
   I -->|"error status"| E["Throw HttpRequestException"]
   I -->|"success"| F["Read and return result"]`,
       },
-    };
+    } };
   },
   async publishReview(ref) {
     await sleep(600);
