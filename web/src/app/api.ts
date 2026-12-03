@@ -22,6 +22,7 @@ export interface ModelChoice {
 export interface StartTarget extends PrRef { title: string; url: string; headSha: string; }
 
 export interface ReviewSummary extends PrRef {
+  title: string; url: string;
   status: JobStatus; step: string | null; error: string | null; needsAttention: boolean;
   high: number; findings: number; queued: number; publishedAt: string | null; reviewedSha: string;
 }

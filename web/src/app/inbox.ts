@@ -3,7 +3,9 @@ import { RouterLink } from '@angular/router';
 import { Api, InboxPr, ReviewSummary, keyOf } from './api';
 import { StartDialog } from './start-dialog';
 
-type Filter = 'all' | 'attention' | 'new' | 'running';
+type Filter = 'all' | 'attention' | 'new' | 'running' | 'completed';
+
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
 interface Row {
   pr: InboxPr;
@@ -55,6 +57,35 @@ interface Row {
         }
       </div>
 
+      @if (filter() === 'completed') {
+        <div class="card" style="overflow-x: auto">
+          <table class="narrow">
+            <thead>
+              <tr><th>Pull request</th><th>Published</th><th>Findings</th><th></th></tr>
+            </thead>
+            <tbody>
+              @for (s of completed(); track s.owner + s.repo + s.number) {
+                <tr>
+                  <td>
+                    <div class="title"><a [routerLink]="link(s)">{{ s.title }}</a></div>
+                    <div class="muted small-line"><span class="mono">{{ s.repo }} #{{ s.number }}</span></div>
+                  </td>
+                  <td class="muted">{{ ago(s.publishedAt!) }}</td>
+                  <td>{{ s.findings }}{{ s.high ? ' (' + s.high + ' high)' : '' }}</td>
+                  <td style="text-align: right">
+                    <a class="btn" [routerLink]="link(s)">Open</a>
+                    <a class="btn ghost" [href]="s.url" target="_blank" rel="noopener">GitHub</a>
+                  </td>
+                </tr>
+              } @empty {
+                <tr><td colspan="4" class="muted" style="padding: 32px; text-align: center">
+                  No reviews published in the last 7 days.
+                </td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
       <div class="card" style="overflow-x: auto">
         <table>
           <thead>
@@ -115,11 +146,13 @@ interface Row {
           </tbody>
         </table>
       </div>
+      }
       <app-start-dialog (started)="selected.set(empty())" />
     </main>
   `,
   styles: `
     table { width: 100%; border-collapse: collapse; min-width: 980px; }
+    table.narrow { min-width: 640px; }
     th { text-align: left; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); padding: 12px 14px; border-bottom: 1px solid var(--border); }
     td { padding: 14px; border-bottom: 1px solid var(--border-soft); vertical-align: middle; }
     tr.attention { background: #fffaf2; }
@@ -144,6 +177,7 @@ export class Inbox {
     { id: 'attention', label: 'Needs attention' },
     { id: 'new', label: 'Not reviewed' },
     { id: 'running', label: 'In progress' },
+    { id: 'completed', label: 'Completed (7 days)' },
   ];
 
   protected readonly rows = computed<Row[]>(() => {
@@ -157,6 +191,14 @@ export class Inbox {
   });
 
   protected readonly visible = computed(() => this.rows().filter((r) => matches(r, this.filter())));
+
+  /** Reviews published to GitHub in the last week, newest first. They are usually no longer in the inbox. */
+  protected readonly completed = computed(() => {
+    const cutoff = Date.now() - WEEK_MS;
+    return Object.values(this.api.summaries())
+      .filter((s) => s.publishedAt && new Date(s.publishedAt).getTime() >= cutoff)
+      .sort((a, b) => b.publishedAt!.localeCompare(a.publishedAt!));
+  });
 
   constructor() {
     void this.load();
@@ -197,9 +239,9 @@ export class Inbox {
     });
   }
 
-  count(f: Filter) { return this.rows().filter((r) => matches(r, f)).length; }
+  count(f: Filter) { return f === 'completed' ? this.completed().length : this.rows().filter((r) => matches(r, f)).length; }
   busy(r: Row) { return r.s?.status === 'queued' || r.s?.status === 'running'; }
-  link(p: InboxPr) { return ['/pr', p.owner, p.repo, p.number]; }
+  link(p: { owner: string; repo: string; number: number }) { return ['/pr', p.owner, p.repo, p.number]; }
 
   ago(iso: string) {
     const min = Math.round((Date.now() - new Date(iso).getTime()) / 60000);

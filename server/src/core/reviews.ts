@@ -34,6 +34,8 @@ export interface Services {
 
 /** What the inbox shows per PR. */
 export interface ReviewSummary extends PrRef {
+  title: string;
+  url: string;
   status: ReviewRecord['status'];
   step: string | null;
   error: string | null;
@@ -392,6 +394,8 @@ export function summarise(r: ReviewRecord): ReviewSummary {
     owner: r.owner,
     repo: r.repo,
     number: r.number,
+    title: r.title,
+    url: r.url,
     status: r.status,
     step: r.step,
     error: r.error,
