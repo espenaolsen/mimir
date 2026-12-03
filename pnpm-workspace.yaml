@@ -1,0 +1,12 @@
+packages:
+  - server
+  - web
+
+onlyBuiltDependencies:
+  - esbuild
+  - koffi
+
+ignoredBuiltDependencies:
+  - '@parcel/watcher'
+  - lmdb
+  - msgpackr-extract

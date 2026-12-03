@@ -1,0 +1,16 @@
+{
+  "name": "mimir",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "pnpm -r --parallel dev",
+    "build": "pnpm -r build",
+    "start": "pnpm build && pnpm --filter server start",
+    "typecheck": "pnpm -r typecheck",
+    "dev:demo": "pnpm -r --parallel dev:demo",
+    "start:demo": "pnpm build && pnpm --filter server start:demo"
+  }
+}

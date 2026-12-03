@@ -1,0 +1,110 @@
+// Demo mode (`pnpm dev --demo` / MIMIR_DEMO=1): fake GitHub, Jira and Copilot,
+// so the UI can be tried without any logins and nothing is ever posted.
+import type { Services } from './reviews.js';
+import type { InboxPr, PrDetails } from './types.js';
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+const PATCH = `@@ -72,9 +72,22 @@ public sealed class SettlementClient : ISettlementClient
+     public async Task<SubmitResult> SubmitAsync(SettlementBatch batch, CancellationToken ct)
+     {
+         using var request = BuildRequest(batch);
+-        var response = await _http.SendAsync(request, ct);
+-        response.EnsureSuccessStatusCode();
+-        return await ReadResultAsync(response, ct);
++        for (var attempt = 1; ; attempt++)
++        {
++            var response = await _http.SendAsync(request, ct);
++            if (response.StatusCode != HttpStatusCode.TooManyRequests
++                || attempt >= _options.MaxRetries)
++            {
++                response.EnsureSuccessStatusCode();
++                return await ReadResultAsync(response, ct);
++            }
++
++            var delay = TimeSpan.FromSeconds(Math.Pow(2, attempt));
++            _logger.LogWarning("Elhub returned 429, retry {Attempt} in {Delay}", attempt, delay);
++            await Task.Delay(delay, ct);
++        }
+     }`;
+
+const PRS: InboxPr[] = [
+  { owner: 'demo', repo: 'elhub-exchange', number: 412, title: 'Retry Elhub settlement submissions on HTTP 429', author: 'kari-n', url: 'https://github.com/demo/elhub-exchange/pull/412', draft: false, updatedAt: new Date(Date.now() - 2 * 3600e3).toISOString(), headSha: 'a1b2c3d', additions: 184, deletions: 42, changedFiles: 7, jiraKey: 'TKFLYT-499', reasons: ['review-requested'] },
+  { owner: 'demo', repo: 'mmm-api', number: 388, title: 'Cache metering point lookups', author: 'jonas-h', url: 'https://github.com/demo/mmm-api/pull/388', draft: false, updatedAt: new Date(Date.now() - 5 * 3600e3).toISOString(), headSha: 'e4f5a6b', additions: 312, deletions: 88, changedFiles: 12, jiraKey: 'TKFLYT-512', reasons: ['review-requested', 'assigned'] },
+  { owner: 'demo', repo: 'convey-gateway', number: 77, title: 'Update gateway routes', author: 'ola-b', url: 'https://github.com/demo/convey-gateway/pull/77', draft: false, updatedAt: new Date(Date.now() - 30 * 3600e3).toISOString(), headSha: 'f0e1d2c', additions: 20, deletions: 6, changedFiles: 2, jiraKey: null, reasons: ['review-requested'] },
+  { owner: 'demo', repo: 'elhub-exchange', number: 409, title: 'Bump Azure.Identity to 1.14.0', author: 'dependabot', url: 'https://github.com/demo/elhub-exchange/pull/409', draft: false, updatedAt: new Date(Date.now() - 26 * 3600e3).toISOString(), headSha: 'c7d8e9f', additions: 4, deletions: 4, changedFiles: 1, jiraKey: null, reasons: ['assigned'] },
+];
+
+export const demoServices: Services = {
+  async listMyPrs(findJiraKey, isHidden) {
+    await sleep(300);
+    const visible = PRS.filter((p) => !isHidden(p.repo));
+    return {
+      prs: visible.map((p) => ({ ...p, jiraKey: findJiraKey([`Fixes ${p.jiraKey ?? ''}`, p.title]) })),
+      hidden: PRS.length - visible.length,
+    };
+  },
+  async getPrDetails(ref) {
+    await sleep(500);
+    const p = PRS.find((x) => x.repo === ref.repo && x.number === ref.number) ?? PRS[0];
+    return {
+      ...ref,
+      title: p.title,
+      body: `Retries settlement submissions when Elhub answers 429.\n\n- Respects the Retry-After header\n- Max retries configurable\n\nFixes ${PRS.find((x) => x.number === p.number)?.jiraKey ?? 'nothing'}`,
+      author: p.author,
+      url: p.url,
+      headSha: p.headSha,
+      headRef: 'feature/settlement-retry',
+      baseRef: 'main',
+      files: [{ path: 'src/ElhubExchange/Settlement/SettlementClient.cs', status: 'modified', additions: 14, deletions: 3, patch: PATCH }],
+    } satisfies PrDetails;
+  },
+  async fetchJira(key) {
+    await sleep(400);
+    return { key, summary: 'Settlement submission fails when Elhub rate-limits', status: 'In Progress', type: 'Story', description: 'AC1: 429 is retried\nAC2: Retry-After is respected\nAC3: Alert when retries are exhausted', raw: '{}' };
+  },
+  async listJiraProjects() {
+    await sleep(300);
+    return [
+      { key: 'MMM', name: 'Målerverdier' },
+      { key: 'PLAT', name: 'Platform' },
+      { key: 'TKFLYT', name: 'Teknisk flyt' },
+    ];
+  },
+  async listModels() {
+    await sleep(200);
+    return [
+      { id: 'demo-fast', name: 'Demo Fast', multiplier: 0.33, contextWindow: 128000, reasoningEfforts: [], defaultReasoningEffort: null },
+      { id: 'demo-balanced', name: 'Demo Balanced', multiplier: 1, contextWindow: 200000, reasoningEfforts: ['low', 'medium', 'high'], defaultReasoningEffort: 'medium' },
+      { id: 'demo-deep', name: 'Demo Deep', multiplier: 3, contextWindow: 400000, reasoningEfforts: ['medium', 'high', 'xhigh'], defaultReasoningEffort: 'high' },
+    ];
+  },
+  async getRepoInstructions() {
+    return null;
+  },
+  async analyse() {
+    await sleep(4000 + Math.random() * 4000);
+    return {
+      summary: 'Adds a retry loop for 429 responses. The approach is right, but the request message is reused across attempts, which throws on the first retry.',
+      descriptionClaims: [
+        { claim: 'Retries submissions that get 429', status: 'implemented', evidence: 'SettlementClient.cs:75-88' },
+        { claim: 'Respects the Retry-After header', status: 'missing', evidence: 'Fixed 2^attempt backoff' },
+        { claim: 'Max retries configurable', status: 'implemented', evidence: '_options.MaxRetries' },
+      ],
+      acceptanceCriteria: [
+        { criterion: '429 is retried', status: 'covered', evidence: 'Retry loop' },
+        { criterion: 'Retry-After is respected', status: 'not_covered', evidence: 'Header never read' },
+        { criterion: 'Alert when retries are exhausted', status: 'not_covered', evidence: 'Only a log line per attempt' },
+      ],
+      findings: [
+        { title: 'The same HttpRequestMessage is sent on every retry', severity: 'high', tags: ['bug'], path: 'src/ElhubExchange/Settlement/SettlementClient.cs', line: 77, explanation: 'HttpClient refuses to send a request message twice, so the first retry throws InvalidOperationException instead of retrying.', suggestedComment: 'Build the request inside the loop (or clone it per attempt). As written, the second SendAsync throws "The request message was already sent".' },
+        { title: 'Retry-After header is ignored', severity: 'medium', tags: ['description-mismatch', 'bug'], path: 'src/ElhubExchange/Settlement/SettlementClient.cs', line: 85, explanation: 'The description says Retry-After is respected, but the delay is always 2^attempt seconds.', suggestedComment: 'The description mentions Retry-After, but the delay is always 2^attempt. Could we read response.Headers.RetryAfter and fall back to the backoff only when it is missing?' },
+        { title: 'No alert when retries are exhausted', severity: 'low', tags: ['scope'], path: null, line: null, explanation: 'AC3 asks for an alert; only a warning is logged per attempt.', suggestedComment: 'AC3 asks for an alert when retries are exhausted. Is that planned for a follow-up PR?' },
+      ],
+    };
+  },
+  async publishReview(ref) {
+    await sleep(600);
+    return `https://github.com/${ref.owner}/${ref.repo}/pull/${ref.number}#demo-review`;
+  },
+};

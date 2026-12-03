@@ -1,0 +1,135 @@
+// Shapes shared by the core and the HTTP layer. web/src/app/api.ts mirrors the API-facing ones.
+
+export type Severity = 'high' | 'medium' | 'low' | 'info';
+export type ReviewEvent = 'COMMENT' | 'APPROVE' | 'REQUEST_CHANGES';
+export type JobStatus = 'queued' | 'running' | 'completed' | 'failed';
+
+export interface PrRef {
+  owner: string;
+  repo: string;
+  number: number;
+}
+
+export interface InboxPr extends PrRef {
+  title: string;
+  author: string;
+  url: string;
+  draft: boolean;
+  updatedAt: string;
+  headSha: string;
+  additions: number;
+  deletions: number;
+  changedFiles: number;
+  jiraKey: string | null;
+  reasons: ('review-requested' | 'assigned')[];
+}
+
+export interface ChangedFile {
+  path: string;
+  status: string;
+  additions: number;
+  deletions: number;
+  patch: string | null;
+}
+
+export interface PrDetails extends PrRef {
+  title: string;
+  body: string;
+  author: string;
+  url: string;
+  headSha: string;
+  headRef: string;
+  baseRef: string;
+  files: ChangedFile[];
+}
+
+export interface JiraIssue {
+  key: string;
+  summary: string;
+  status: string;
+  type: string;
+  description: string;
+  /** Raw JSON from acli, trimmed, for the model. */
+  raw: string;
+}
+
+export interface Finding {
+  id: string;
+  title: string;
+  severity: Severity;
+  tags: string[];
+  path: string | null;
+  line: number | null;
+  explanation: string;
+  suggestedComment: string;
+  /** True when path/line is a line GitHub accepts an inline comment on. */
+  inline: boolean;
+}
+
+export interface Claim {
+  claim: string;
+  status: 'implemented' | 'partial' | 'missing' | 'unclear';
+  evidence: string;
+}
+
+export interface CriterionCoverage {
+  criterion: string;
+  status: 'covered' | 'partial' | 'not_covered' | 'unclear';
+  evidence: string;
+}
+
+export interface AnalysisResult {
+  summary: string;
+  descriptionClaims: Claim[];
+  acceptanceCriteria: CriterionCoverage[];
+  findings: Finding[];
+}
+
+/** Your decision on a finding. Absent = untriaged. */
+export interface FindingState {
+  queued?: boolean;
+  dismissed?: boolean;
+  comment?: string;
+  tags?: string[];
+}
+
+export interface OwnComment {
+  id: string;
+  path: string;
+  line: number;
+  body: string;
+  tags: string[];
+}
+
+export interface PublishedReview {
+  at: string;
+  event: ReviewEvent;
+  inlineComments: number;
+  url: string;
+  headSha: string;
+}
+
+export interface ReviewRecord extends PrRef {
+  title: string;
+  url: string;
+  headSha: string;
+  status: JobStatus;
+  step: string | null;
+  error: string | null;
+  /** Model and reasoning effort chosen when the review was started (null = Copilot's default). */
+  model: string | null;
+  reasoningEffort: string | null;
+  queuedAt: string;
+  completedAt: string | null;
+  /** Last time you opened the completed review. */
+  seenAt: string | null;
+  pr: PrDetails | null;
+  jira: JiraIssue | null;
+  jiraError: string | null;
+  result: AnalysisResult | null;
+  findingState: Record<string, FindingState>;
+  ownComments: OwnComment[];
+  published: PublishedReview[];
+}
+
+export const prKey = (r: PrRef) => `${r.owner}/${r.repo}#${r.number}`;
