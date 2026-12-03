@@ -104,6 +104,15 @@ export interface CriterionCoverage {
   evidence: string;
 }
 
+/** Before/after control-flow diagrams as Mermaid source. Null in AnalysisResult when the flow doesn't meaningfully change. */
+export interface FlowDiagrams {
+  caption: string;
+  /** Null when the flow is new. */
+  before: string | null;
+  /** Null when the flow was removed. */
+  after: string | null;
+}
+
 export interface AnalysisResult {
   summary: string;
   descriptionClaims: Claim[];
@@ -111,6 +120,8 @@ export interface AnalysisResult {
   findings: Finding[];
   hunks: Hunk[];
   chunks: Chunk[];
+  /** Missing on reviews made before the Flow tab existed. */
+  flow?: FlowDiagrams | null;
 }
 
 /** Your decision on a finding. Absent = untriaged. */

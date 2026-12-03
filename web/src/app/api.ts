@@ -31,6 +31,9 @@ export interface Hunk { id: string; path: string; header: string; lines: DiffLin
 export type ChunkKind = 'behaviour' | 'tests' | 'config' | 'docs' | 'mechanical' | 'not-analysed';
 export interface Chunk { id: string; title: string; why: string; kind: ChunkKind; hunkIds: string[]; }
 
+/** Mermaid source. before is null for a new flow, after for a removed one. */
+export interface FlowDiagrams { caption: string; before: string | null; after: string | null; }
+
 export interface ChangedFile { path: string; status: string; additions: number; deletions: number; patch: string | null; }
 export interface Finding {
   id: string; title: string; severity: Severity; tags: string[]; path: string | null; line: number | null;
@@ -54,6 +57,8 @@ export interface ReviewRecord extends PrRef {
     /** Missing on reviews made before the Changes tab existed. */
     hunks?: Hunk[];
     chunks?: Chunk[];
+    /** Missing on reviews made before the Flow tab existed; null when control flow doesn't change. */
+    flow?: FlowDiagrams | null;
   } | null;
   findingState: Record<string, FindingState>;
   chunkState?: Record<string, { reviewed?: boolean }>;
