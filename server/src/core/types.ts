@@ -53,6 +53,32 @@ export interface JiraIssue {
   raw: string;
 }
 
+export interface DiffLine {
+  kind: 'add' | 'del' | 'ctx';
+  old: number | null;
+  new: number | null;
+  text: string;
+}
+
+export interface Hunk {
+  /** "h1", "h2", … in prompt order; "x1", … for hunks not sent to the model. */
+  id: string;
+  path: string;
+  header: string;
+  lines: DiffLine[];
+}
+
+export type ChunkKind = 'behaviour' | 'tests' | 'config' | 'docs' | 'mechanical' | 'not-analysed';
+
+/** A group of related hunks, reviewed together. */
+export interface Chunk {
+  id: string;
+  title: string;
+  why: string;
+  kind: ChunkKind;
+  hunkIds: string[];
+}
+
 export interface Finding {
   id: string;
   title: string;
@@ -83,6 +109,8 @@ export interface AnalysisResult {
   descriptionClaims: Claim[];
   acceptanceCriteria: CriterionCoverage[];
   findings: Finding[];
+  hunks: Hunk[];
+  chunks: Chunk[];
 }
 
 /** Your decision on a finding. Absent = untriaged. */
@@ -128,6 +156,8 @@ export interface ReviewRecord extends PrRef {
   jiraError: string | null;
   result: AnalysisResult | null;
   findingState: Record<string, FindingState>;
+  /** Chunks you've marked as reviewed. */
+  chunkState: Record<string, { reviewed?: boolean }>;
   ownComments: OwnComment[];
   published: PublishedReview[];
 }

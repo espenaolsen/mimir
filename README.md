@@ -95,6 +95,13 @@ web/               Angular: inbox, review (findings + Jira), publish
 - **Security:** listens on 127.0.0.1 only, rejects other Host headers (DNS rebinding), and every write must
   carry the app's own Origin, so other websites can't publish reviews through it.
 
+## Changes tab
+
+Copilot groups the diff hunks into chunks of related changes (by intent, not by file) in the same pass as the review.
+The grouping is validated: unknown hunk ids are dropped, a hunk is never shown twice, and anything left ungrouped
+gets a chunk per file. Files the model didn't see (ignored or over budget) are listed under "Not analysed".
+Findings appear on their lines, and **Show in diff** on a finding jumps there. Mark chunks as reviewed as you go.
+
 ## Not yet built
 
-Chunked diff tab, Mermaid flow tab, editing tags on your own comments after adding them.
+Mermaid flow tab, "Reviewed" page, editing your own comments after adding them.

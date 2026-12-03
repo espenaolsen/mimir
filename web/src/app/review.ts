@@ -1,13 +1,14 @@
 import { Component, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Api, Finding, PrRef, ReviewRecord, keyOf } from './api';
+import { Changes } from './changes';
 import { StartDialog } from './start-dialog';
 
-type Tab = 'findings' | 'jira';
+type Tab = 'findings' | 'changes' | 'jira';
 
 @Component({
   selector: 'app-review',
-  imports: [RouterLink, StartDialog],
+  imports: [RouterLink, StartDialog, Changes],
   template: `
     @if (record(); as r) {
       <section class="head">
@@ -46,6 +47,9 @@ type Tab = 'findings' | 'jira';
           <div role="tablist" class="tabs">
             <button role="tab" [attr.aria-selected]="tab() === 'findings'" [class.on]="tab() === 'findings'" (click)="tab.set('findings')">
               Findings <span class="badge">{{ r.result?.findings?.length ?? 0 }}</span>
+            </button>
+            <button role="tab" [attr.aria-selected]="tab() === 'changes'" [class.on]="tab() === 'changes'" (click)="tab.set('changes')">
+              Changes <span class="badge">{{ chunkBadge() }}</span>
             </button>
             <button role="tab" [attr.aria-selected]="tab() === 'jira'" [class.on]="tab() === 'jira'" (click)="tab.set('jira')">
               Jira &amp; scope <span class="badge">{{ coverage() }}</span>
@@ -110,6 +114,7 @@ type Tab = 'findings' | 'jira';
                       } @else {
                         <button class="btn primary" (click)="update(f, { queued: true })">Add to review</button>
                       }
+                      @if (f.path && f.line) { <button class="btn" (click)="showInDiff(f)">Show in diff</button> }
                       <button class="btn ghost" (click)="update(f, { dismissed: !st.dismissed })">{{ st.dismissed ? 'Restore' : 'Dismiss' }}</button>
                     </div>
                   </article>
@@ -161,6 +166,8 @@ type Tab = 'findings' | 'jira';
                 </section>
               </aside>
             </div>
+          } @else if (tab() === 'changes') {
+            <app-changes [record]="r" [ref]="ref()" [focus]="focusFinding()" (changed)="record.set($event)" />
           } @else {
             <div class="layout">
               <section class="card pad main">
@@ -223,6 +230,7 @@ export class Review {
   protected readonly tab = signal<Tab>('findings');
   protected readonly tagFilter = signal<string | null>(null);
   protected readonly editingTags = signal<string | null>(null);
+  protected readonly focusFinding = signal<string | null>(null);
   protected readonly draftPath = signal('');
   protected readonly draftLine = signal<number | null>(null);
   protected readonly draftTags = signal<string[]>([]);
@@ -247,6 +255,13 @@ export class Review {
     const r = this.record();
     if (!r) return 0;
     return (r.result?.findings ?? []).filter((f) => r.findingState[f.id]?.queued).length + r.ownComments.length;
+  });
+  protected readonly chunkBadge = computed(() => {
+    const r = this.record();
+    const chunks = r?.result?.chunks ?? [];
+    if (!chunks.length) return '—';
+    const done = chunks.filter((c) => r!.chunkState?.[c.id]?.reviewed).length;
+    return `${done}/${chunks.length}`;
   });
   protected readonly coverage = computed(() => {
     const ac = this.record()?.result?.acceptanceCriteria ?? [];
@@ -300,6 +315,12 @@ export class Review {
     } catch (e) {
       this.error.set((e as Error).message);
     }
+  }
+
+  showInDiff(f: Finding) {
+    this.focusFinding.set(null); // re-trigger even if it's the same finding again
+    this.tab.set('changes');
+    setTimeout(() => this.focusFinding.set(f.id));
   }
 
   update(f: Finding, patch: { queued?: boolean; dismissed?: boolean }) { void this.run(this.api.updateFinding(this.ref(), f.id, patch)); }

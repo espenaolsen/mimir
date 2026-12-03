@@ -3,8 +3,8 @@ import { CopilotClient, approveAll } from '@github/copilot-sdk';
 type ReasoningEffort = NonNullable<Parameters<CopilotClient['createSession']>[0]['reasoningEffort']>;
 import { z } from 'zod';
 import type { AppConfig } from './config.js';
-import { matchesGlob, numberPatch } from './diff.js';
-import type { AnalysisResult, JiraIssue, PrDetails } from './types.js';
+import { matchesGlob, parseHunks, renderHunk } from './diff.js';
+import type { AnalysisResult, Hunk, JiraIssue, PrDetails } from './types.js';
 
 let client: CopilotClient | null = null;
 let starting: Promise<CopilotClient> | null = null;
@@ -59,11 +59,23 @@ function analysisSchema(tags: string[]) {
         suggestedComment: z.string().describe('Comment to post on the PR, addressed to the author. Polite, specific, actionable.'),
       }),
     ),
+    chunks: z
+      .array(
+        z.strictObject({
+          title: z.string().describe('Short name for what this group of changes does.'),
+          why: z.string().describe('One sentence: why these hunks belong together.'),
+          kind: z.enum(['behaviour', 'tests', 'config', 'docs', 'mechanical']),
+          hunkIds: z.array(z.string()).describe('Hunk ids like "h3", from the [hN] markers in the diff.'),
+        }),
+      )
+      .describe('Group every hunk into chunks of related changes, most important first. Each hunk in exactly one chunk.'),
   });
 }
 
 /** Fixed rules the app depends on. Everything else comes from the editable files in ~/.mimir/prompts. */
 const FIXED_RULES = `Only cite line numbers that appear in the numbered diff. Never invent code that is not in the diff.
+Group the hunks into chunks of related changes (by intent, not by file) so a human can review one idea at a time.
+Renames, formatting, usings/imports and other changes with no behaviour change go in "mechanical" chunks.
 Use only the allowed tags. Give every finding at least one tag.
 You have no tools. Answer only with the requested structured output.`;
 
@@ -105,11 +117,23 @@ export interface AnalysisInput {
   reasoningEffort: string | null;
 }
 
-type RawAnalysis = Omit<AnalysisResult, 'findings'> & { findings: Omit<AnalysisResult['findings'][number], 'id' | 'inline'>[] };
+export type RawAnalysis = Omit<AnalysisResult, 'findings' | 'hunks' | 'chunks'> & {
+  findings: Omit<AnalysisResult['findings'][number], 'id' | 'inline'>[];
+  chunks: { title: string; why: string; kind: 'behaviour' | 'tests' | 'config' | 'docs' | 'mechanical'; hunkIds: string[] }[];
+};
+
+export interface RenderedPrompt {
+  system: string;
+  user: string;
+  /** Hunks sent to the model (ids h1…), and those left out (ids x1…). */
+  hunks: Hunk[];
+  skipped: Hunk[];
+}
 
 /** The exact text sent to the model, for the "Show prompt" view. */
-export function renderPrompt(input: AnalysisInput, config: AppConfig): { system: string; user: string } {
-  return { system: `${input.instructions}\n\n${FIXED_RULES}`, user: buildPrompt(input, config) };
+export function renderPrompt(input: AnalysisInput, config: AppConfig): RenderedPrompt {
+  const { text, hunks, skipped } = buildPrompt(input, config);
+  return { system: `${input.instructions}\n\n${FIXED_RULES}`, user: text, hunks, skipped };
 }
 
 export async function analyse(input: AnalysisInput, config: AppConfig): Promise<RawAnalysis> {
@@ -131,7 +155,7 @@ export async function analyse(input: AnalysisInput, config: AppConfig): Promise<
   }
 }
 
-function buildPrompt({ pr, jira }: Pick<AnalysisInput, 'pr' | 'jira'>, config: AppConfig): string {
+function buildPrompt({ pr, jira }: Pick<AnalysisInput, 'pr' | 'jira'>, config: AppConfig): { text: string; hunks: Hunk[]; skipped: Hunk[] } {
   const parts: string[] = [];
   parts.push(`# Pull request ${pr.owner}/${pr.repo}#${pr.number}: ${pr.title}`);
   parts.push(`Branch ${pr.headRef} -> ${pr.baseRef}, author ${pr.author}.`);
@@ -146,28 +170,37 @@ function buildPrompt({ pr, jira }: Pick<AnalysisInput, 'pr' | 'jira'>, config: A
 
   parts.push(
     `## Allowed tags\n${config.tags.join(', ')}. Every finding needs at least one.\n` +
-      '## Numbered diff\nLeft column = line number in the new file. "+" added, "-" removed, blank = unchanged.',
+      '## Numbered diff\nLeft column = line number in the new file. "+" added, "-" removed, blank = unchanged.\n' +
+      'Each hunk header ends with its id, e.g. [h3]. Use these ids in chunks.',
   );
 
   let budget = config.maxDiffChars;
-  const skipped: string[] = [];
+  const notShown: string[] = [];
+  const hunks: Hunk[] = [];
+  const skipped: Hunk[] = [];
+  const skip = (path: string, patch: string | null, reason: string) => {
+    notShown.push(`${path} (${reason})`);
+    for (const h of parseHunks(path, patch)) skipped.push({ ...h, id: `x${skipped.length + 1}` });
+  };
   for (const f of pr.files) {
     if (config.ignoreFiles.some((g) => matchesGlob(f.path, g))) {
-      skipped.push(`${f.path} (ignored by config)`);
+      skip(f.path, f.patch, 'ignored by config');
       continue;
     }
     if (!f.patch) {
-      skipped.push(`${f.path} (${f.status}, no textual diff)`);
+      notShown.push(`${f.path} (${f.status}, no textual diff)`);
       continue;
     }
-    const block = `### ${f.path} (${f.status}, +${f.additions} -${f.deletions})\n${numberPatch(f.patch)}`;
+    const fileHunks = parseHunks(f.path, f.patch).map((h, i) => ({ ...h, id: `h${hunks.length + i + 1}` }));
+    const block = `### ${f.path} (${f.status}, +${f.additions} -${f.deletions})\n${fileHunks.map(renderHunk).join('\n')}`;
     if (block.length > budget) {
-      skipped.push(`${f.path} (left out: diff budget reached)`);
+      skip(f.path, f.patch, 'left out: diff budget reached');
       continue;
     }
     budget -= block.length;
+    hunks.push(...fileHunks);
     parts.push(block);
   }
-  if (skipped.length) parts.push(`## Files not shown\n${skipped.join('\n')}`);
-  return parts.join('\n\n');
+  if (notShown.length) parts.push(`## Files not shown\n${notShown.join('\n')}`);
+  return { text: parts.join('\n\n'), hunks, skipped };
 }

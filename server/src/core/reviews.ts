@@ -5,7 +5,8 @@ import { commentableLines } from './diff.js';
 import { createKeyFinder, PROJECT_KEY, type JiraProject } from './jira.js';
 import { store } from './store.js';
 import type {
-  AnalysisResult,
+  Chunk,
+  Hunk,
   FindingState,
   InboxPr,
   JiraIssue,
@@ -15,7 +16,7 @@ import type {
   ReviewRecord,
 } from './types.js';
 import { prKey } from './types.js';
-import { renderPrompt, type AnalysisInput, type ModelChoice } from './agent.js';
+import { renderPrompt, type AnalysisInput, type ModelChoice, type RawAnalysis } from './agent.js';
 import { buildInstructions } from './prompts.js';
 import type { InlineComment } from './github.js';
 
@@ -27,7 +28,7 @@ export interface Services {
   listJiraProjects(): Promise<JiraProject[]>;
   listModels(): Promise<ModelChoice[]>;
   getRepoInstructions(ref: PrRef, sha: string): Promise<string | null>;
-  analyse(input: AnalysisInput): Promise<Omit<AnalysisResult, 'findings'> & { findings: Omit<AnalysisResult['findings'][number], 'id' | 'inline'>[] }>;
+  analyse(input: AnalysisInput): Promise<RawAnalysis>;
   publishReview(ref: PrRef, commitId: string, event: ReviewEvent, body: string, comments: InlineComment[]): Promise<string>;
 }
 
@@ -123,6 +124,7 @@ export class ReviewService {
       jiraError: null,
       result: existing?.result ?? null,
       findingState: existing?.findingState ?? {},
+      chunkState: existing?.chunkState ?? {},
       ownComments: existing?.ownComments ?? [],
       published: existing?.published ?? [],
     };
@@ -183,6 +185,14 @@ export class ReviewService {
     if (patch.queued) next.dismissed = false;
     if (patch.dismissed) next.queued = false;
     r.findingState[id] = next;
+    this.save(r);
+    return r;
+  }
+
+  updateChunk(ref: PrRef, id: string, patch: { reviewed: boolean }): ReviewRecord {
+    const r = this.get(ref);
+    if (!r.result?.chunks?.some((c) => c.id === id)) throw new HttpError(404, `No chunk ${id}`);
+    r.chunkState = { ...(r.chunkState ?? {}), [id]: { reviewed: !!patch.reviewed } };
     this.save(r);
     return r;
   }
@@ -297,7 +307,7 @@ export class ReviewService {
         model: r.model ?? null,
         reasoningEffort: r.reasoningEffort ?? null,
       };
-      const { system, user } = renderPrompt(input, this.config);
+      const { system, user, hunks, skipped } = renderPrompt(input, this.config);
       store.savePrompt(ref, `# Model\n${input.model ?? "Copilot's default"}${input.reasoningEffort ? ` (reasoning: ${input.reasoningEffort})` : ''}\n\n# System instructions\n\n${system}\n\n# Prompt\n\n${user}\n`);
 
       step(`Copilot is reviewing the changes${input.model ? ` (${input.model})` : ''}`);
@@ -307,6 +317,8 @@ export class ReviewService {
       const lineSets = new Map(pr.files.map((f) => [f.path, commentableLines(f.patch)]));
       r.result = {
         ...raw,
+        hunks: [...hunks, ...skipped],
+        chunks: buildChunks(raw.chunks ?? [], hunks, skipped),
         findings: raw.findings.map((f, i) => ({
           ...f,
           id: `f${i + 1}`,
@@ -315,8 +327,9 @@ export class ReviewService {
           inline: !!(f.path && f.line && lineSets.get(f.path)?.has(Math.round(f.line))),
         })),
       };
-      // Old triage refers to old finding ids; drop it on a fresh analysis.
+      // Old triage refers to old finding and chunk ids; drop it on a fresh analysis.
       r.findingState = {};
+      r.chunkState = {};
       r.status = 'completed';
       r.step = null;
       r.error = null;
@@ -332,6 +345,39 @@ export class ReviewService {
       this.save(r);
     }
   }
+}
+
+/**
+ * Trusts the model's grouping only as far as it is valid: unknown ids are dropped, a hunk
+ * claimed twice stays in its first chunk, and hunks no chunk claimed are never lost.
+ */
+export function buildChunks(raw: RawAnalysis['chunks'], hunks: Hunk[], skipped: Hunk[]): Chunk[] {
+  const known = new Set(hunks.map((h) => h.id));
+  const used = new Set<string>();
+  const chunks: Chunk[] = [];
+  for (const c of raw) {
+    const ids: string[] = [];
+    for (const id of c.hunkIds) {
+      if (known.has(id) && !used.has(id)) {
+        used.add(id);
+        ids.push(id);
+      }
+    }
+    if (ids.length) chunks.push({ id: `c${chunks.length + 1}`, title: c.title, why: c.why, kind: c.kind, hunkIds: ids });
+  }
+  const leftover = hunks.filter((h) => !used.has(h.id));
+  if (leftover.length) {
+    // One chunk per file for anything the model didn't group (also the fallback if it returned no chunks).
+    const byFile = new Map<string, string[]>();
+    for (const h of leftover) byFile.set(h.path, [...(byFile.get(h.path) ?? []), h.id]);
+    for (const [path, ids] of byFile) {
+      chunks.push({ id: `c${chunks.length + 1}`, title: path.split('/').pop() ?? path, why: `Changes in ${path}.`, kind: 'behaviour', hunkIds: ids });
+    }
+  }
+  if (skipped.length) {
+    chunks.push({ id: `c${chunks.length + 1}`, title: 'Not analysed', why: 'Ignored by config or over the diff budget. Copilot did not see these.', kind: 'not-analysed', hunkIds: skipped.map((h) => h.id) });
+  }
+  return chunks;
 }
 
 function tagPrefix(tags: string[]): string {

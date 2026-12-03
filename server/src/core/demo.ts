@@ -5,7 +5,16 @@ import type { InboxPr, PrDetails } from './types.js';
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-const PATCH = `@@ -72,9 +72,22 @@ public sealed class SettlementClient : ISettlementClient
+const PATCH = `@@ -1,6 +1,7 @@
+ using System.Net;
++using System.Net.Http.Headers;
+ using Microsoft.Extensions.Logging;
+ using Microsoft.Extensions.Options;
+-using ElhubExchange.Common;
++using ElhubExchange.Common.Http;
+ 
+ namespace ElhubExchange.Settlement;
+@@ -72,9 +73,22 @@ public sealed class SettlementClient : ISettlementClient
      public async Task<SubmitResult> SubmitAsync(SettlementBatch batch, CancellationToken ct)
      {
          using var request = BuildRequest(batch);
@@ -27,6 +36,42 @@ const PATCH = `@@ -72,9 +72,22 @@ public sealed class SettlementClient : ISettle
 +            await Task.Delay(delay, ct);
 +        }
      }`;
+
+const OPTIONS_PATCH = `@@ -1,6 +1,9 @@
+ public sealed class SettlementOptions
+ {
+     public required Uri BaseAddress { get; init; }
++
++    [Range(1, 10)]
++    public int MaxRetries { get; init; } = 3;
+ }`;
+
+const TEST_PATCH = `@@ -40,6 +40,24 @@ public class SettlementClientTests
+         Assert.Equal(SubmitStatus.Accepted, result.Status);
+     }
++
++    [Fact]
++    public async Task Retries_once_then_succeeds()
++    {
++        var handler = new FakeHandler(HttpStatusCode.TooManyRequests, HttpStatusCode.OK);
++        var client = CreateClient(handler, maxRetries: 3);
++
++        var result = await client.SubmitAsync(Batch(), CancellationToken.None);
++
++        Assert.Equal(SubmitStatus.Accepted, result.Status);
++        Assert.Equal(2, handler.Calls);
++    }
+ }`;
+
+const LOCK_PATCH = `@@ -10,7 +10,7 @@
+       "Microsoft.Extensions.Http": {
+         "type": "Direct",
+-        "requested": "[9.0.0, )",
+-        "resolved": "9.0.0",
++        "requested": "[10.0.0, )",
++        "resolved": "10.0.0",
+         "contentHash": "abc"
+       },`;
 
 const PRS: InboxPr[] = [
   { owner: 'demo', repo: 'elhub-exchange', number: 412, title: 'Retry Elhub settlement submissions on HTTP 429', author: 'kari-n', url: 'https://github.com/demo/elhub-exchange/pull/412', draft: false, updatedAt: new Date(Date.now() - 2 * 3600e3).toISOString(), headSha: 'a1b2c3d', additions: 184, deletions: 42, changedFiles: 7, jiraKey: 'TKFLYT-499', reasons: ['review-requested'] },
@@ -56,7 +101,12 @@ export const demoServices: Services = {
       headSha: p.headSha,
       headRef: 'feature/settlement-retry',
       baseRef: 'main',
-      files: [{ path: 'src/ElhubExchange/Settlement/SettlementClient.cs', status: 'modified', additions: 14, deletions: 3, patch: PATCH }],
+      files: [
+        { path: 'src/ElhubExchange/Settlement/SettlementClient.cs', status: 'modified', additions: 16, deletions: 4, patch: PATCH },
+        { path: 'src/ElhubExchange/Settlement/SettlementOptions.cs', status: 'modified', additions: 3, deletions: 0, patch: OPTIONS_PATCH },
+        { path: 'tests/ElhubExchange.Tests/SettlementClientTests.cs', status: 'modified', additions: 12, deletions: 0, patch: TEST_PATCH },
+        { path: 'src/ElhubExchange/packages.lock.json', status: 'modified', additions: 2, deletions: 2, patch: LOCK_PATCH },
+      ],
     } satisfies PrDetails;
   },
   async fetchJira(key) {
@@ -97,9 +147,16 @@ export const demoServices: Services = {
         { criterion: 'Alert when retries are exhausted', status: 'not_covered', evidence: 'Only a log line per attempt' },
       ],
       findings: [
-        { title: 'The same HttpRequestMessage is sent on every retry', severity: 'high', tags: ['bug'], path: 'src/ElhubExchange/Settlement/SettlementClient.cs', line: 77, explanation: 'HttpClient refuses to send a request message twice, so the first retry throws InvalidOperationException instead of retrying.', suggestedComment: 'Build the request inside the loop (or clone it per attempt). As written, the second SendAsync throws "The request message was already sent".' },
-        { title: 'Retry-After header is ignored', severity: 'medium', tags: ['description-mismatch', 'bug'], path: 'src/ElhubExchange/Settlement/SettlementClient.cs', line: 85, explanation: 'The description says Retry-After is respected, but the delay is always 2^attempt seconds.', suggestedComment: 'The description mentions Retry-After, but the delay is always 2^attempt. Could we read response.Headers.RetryAfter and fall back to the backoff only when it is missing?' },
+        { title: 'The same HttpRequestMessage is sent on every retry', severity: 'high', tags: ['bug'], path: 'src/ElhubExchange/Settlement/SettlementClient.cs', line: 78, explanation: 'HttpClient refuses to send a request message twice, so the first retry throws InvalidOperationException instead of retrying.', suggestedComment: 'Build the request inside the loop (or clone it per attempt). As written, the second SendAsync throws "The request message was already sent".' },
+        { title: 'Retry-After header is ignored', severity: 'medium', tags: ['description-mismatch', 'bug'], path: 'src/ElhubExchange/Settlement/SettlementClient.cs', line: 86, explanation: 'The description says Retry-After is respected, but the delay is always 2^attempt seconds.', suggestedComment: 'The description mentions Retry-After, but the delay is always 2^attempt. Could we read response.Headers.RetryAfter and fall back to the backoff only when it is missing?' },
+        { title: 'No test for exhausting all retries', severity: 'medium', tags: ['tests'], path: 'tests/ElhubExchange.Tests/SettlementClientTests.cs', line: 52, explanation: 'Only the happy path after one 429 is tested.', suggestedComment: 'Could you add a test where every attempt returns 429 and assert that SubmitAsync throws after MaxRetries?' },
         { title: 'No alert when retries are exhausted', severity: 'low', tags: ['scope'], path: null, line: null, explanation: 'AC3 asks for an alert; only a warning is logged per attempt.', suggestedComment: 'AC3 asks for an alert when retries are exhausted. Is that planned for a follow-up PR?' },
+      ],
+      chunks: [
+        { title: 'Retry loop in SubmitAsync', why: 'The core behaviour change: retry the Elhub call when it answers 429.', kind: 'behaviour', hunkIds: ['h2'] },
+        { title: 'Configurable retry count', why: 'MaxRetries option used by the retry loop.', kind: 'config', hunkIds: ['h3'] },
+        { title: 'Tests for 429 handling', why: 'Covers the new retry behaviour.', kind: 'tests', hunkIds: ['h4'] },
+        { title: 'Usings', why: 'Import changes only, no behaviour change.', kind: 'mechanical', hunkIds: ['h1'] },
       ],
     };
   },

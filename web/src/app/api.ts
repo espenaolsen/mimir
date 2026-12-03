@@ -26,6 +26,11 @@ export interface ReviewSummary extends PrRef {
   high: number; findings: number; queued: number; publishedAt: string | null; reviewedSha: string;
 }
 
+export interface DiffLine { kind: 'add' | 'del' | 'ctx'; old: number | null; new: number | null; text: string; }
+export interface Hunk { id: string; path: string; header: string; lines: DiffLine[]; }
+export type ChunkKind = 'behaviour' | 'tests' | 'config' | 'docs' | 'mechanical' | 'not-analysed';
+export interface Chunk { id: string; title: string; why: string; kind: ChunkKind; hunkIds: string[]; }
+
 export interface ChangedFile { path: string; status: string; additions: number; deletions: number; patch: string | null; }
 export interface Finding {
   id: string; title: string; severity: Severity; tags: string[]; path: string | null; line: number | null;
@@ -46,8 +51,12 @@ export interface ReviewRecord extends PrRef {
     descriptionClaims: { claim: string; status: 'implemented' | 'partial' | 'missing' | 'unclear'; evidence: string }[];
     acceptanceCriteria: { criterion: string; status: 'covered' | 'partial' | 'not_covered' | 'unclear'; evidence: string }[];
     findings: Finding[];
+    /** Missing on reviews made before the Changes tab existed. */
+    hunks?: Hunk[];
+    chunks?: Chunk[];
   } | null;
   findingState: Record<string, FindingState>;
+  chunkState?: Record<string, { reviewed?: boolean }>;
   ownComments: OwnComment[];
   published: { at: string; event: ReviewEvent; inlineComments: number; url: string; headSha: string }[];
 }
@@ -105,6 +114,9 @@ export class Api {
   markSeen(ref: PrRef) { return this.request<ReviewRecord>('POST', `${path(ref)}/seen`); }
   updateFinding(ref: PrRef, id: string, patch: FindingState) {
     return this.request<ReviewRecord>('PATCH', `${path(ref)}/findings/${id}`, patch);
+  }
+  updateChunk(ref: PrRef, id: string, reviewed: boolean) {
+    return this.request<ReviewRecord>('PATCH', `${path(ref)}/chunks/${id}`, { reviewed });
   }
   addComment(ref: PrRef, c: Omit<OwnComment, 'id'>) { return this.request<ReviewRecord>('POST', `${path(ref)}/comments`, c); }
   removeComment(ref: PrRef, id: string) { return this.request<ReviewRecord>('DELETE', `${path(ref)}/comments/${id}`); }
