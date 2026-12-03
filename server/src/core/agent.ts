@@ -30,6 +30,9 @@ export async function stopAgent(): Promise<void> {
   starting = null;
 }
 
+const SUGGESTED_COMMENT_HELP =
+  'Only when status is partial, missing or not_covered: a short, polite comment to the PR author saying what is not (fully) done, in the language of the PR description. Otherwise null.';
+
 /** Output schema. Strict mode: every property required, nullable instead of optional. */
 function analysisSchema(tags: string[]) {
   return z.strictObject({
@@ -39,6 +42,7 @@ function analysisSchema(tags: string[]) {
         claim: z.string().describe('One concrete claim from the PR description, short.'),
         status: z.enum(['implemented', 'partial', 'missing', 'unclear']),
         evidence: z.string().describe('Where in the diff, or why not.'),
+        suggestedComment: z.string().nullable().describe(SUGGESTED_COMMENT_HELP),
       }),
     ),
     acceptanceCriteria: z.array(
@@ -46,6 +50,7 @@ function analysisSchema(tags: string[]) {
         criterion: z.string(),
         status: z.enum(['covered', 'partial', 'not_covered', 'unclear']),
         evidence: z.string(),
+        suggestedComment: z.string().nullable().describe(SUGGESTED_COMMENT_HELP),
       }),
     ),
     findings: z.array(
@@ -85,6 +90,7 @@ const FIXED_RULES = `Only cite line numbers that appear in the numbered diff. Ne
 Group the hunks into chunks of related changes (by intent, not by file) so a human can review one idea at a time.
 Renames, formatting, usings/imports and other changes with no behaviour change go in "mechanical" chunks.
 Use only the allowed tags. Give every finding at least one tag.
+Every description claim or acceptance criterion you mark partial, missing or not_covered is turned into a finding for the reviewer automatically (using its suggestedComment). Do not add a separate finding for the same gap; use findings for problems in the code.
 Flow diagrams: fill "flow" only when the PR meaningfully changes control flow (new branches, retries, reordered steps, error paths, state transitions). Otherwise return null. Pick the single most important flow.
 Write "before" and "after" as Mermaid source starting with "flowchart TD". Put every node label in double quotes, e.g. A["Send request"], use only letters and digits in node ids, label decisions like B{"Status 429?"} and edges like A -->|"yes"| B. Use no other diagram types, no styling, no click handlers, no HTML. Keep each diagram under about 15 nodes and use the same wording for unchanged steps in both.
 You have no tools. Answer only with the requested structured output.`;

@@ -349,7 +349,7 @@ export class ReviewService {
         ...raw,
         hunks: [...hunks, ...skipped],
         chunks: buildChunks(raw.chunks ?? [], hunks, skipped),
-        findings: raw.findings.map((f, i) => ({
+        findings: [...raw.findings, ...gapFindings(raw, r.jira?.key ?? null, this.config.tags)].map((f, i) => ({
           ...f,
           id: `f${i + 1}`,
           line: f.line == null ? null : Math.round(f.line),
@@ -375,6 +375,36 @@ export class ReviewService {
       this.save(r);
     }
   }
+}
+
+/**
+ * Findings for description claims and Jira acceptance criteria that the code only partly meets or doesn't meet,
+ * so they can be triaged and published like any other finding. They aren't tied to a line, so they go in the
+ * review summary. "unclear" is not a gap.
+ */
+export function gapFindings(raw: Pick<RawAnalysis, 'descriptionClaims' | 'acceptanceCriteria'>, jiraKey: string | null, allowedTags: string[]): RawAnalysis['findings'] {
+  const tags = allowedTags.includes('description-mismatch') ? ['description-mismatch'] : [];
+  const make = (what: string, source: string, partial: boolean, evidence: string, comment: string | null | undefined, fallback: string): RawAnalysis['findings'][number] => ({
+    title: `${source} ${partial ? 'only partly met' : 'not met'}: ${what}`,
+    severity: partial ? 'low' : 'medium',
+    tags,
+    path: null,
+    line: null,
+    explanation: evidence ? `${what} (${evidence})` : what,
+    suggestedComment: comment?.trim() || fallback,
+  });
+  const out: RawAnalysis['findings'] = [];
+  for (const c of raw.descriptionClaims ?? []) {
+    if (c.status !== 'partial' && c.status !== 'missing') continue;
+    out.push(make(c.claim, 'PR description', c.status === 'partial', c.evidence, c.suggestedComment,
+      `The PR description says "${c.claim}", but this ${c.status === 'partial' ? 'seems to be only partly implemented' : 'does not seem to be implemented'}: ${c.evidence}`));
+  }
+  for (const a of raw.acceptanceCriteria ?? []) {
+    if (a.status !== 'partial' && a.status !== 'not_covered') continue;
+    out.push(make(a.criterion, jiraKey ?? 'Jira', a.status === 'partial', a.evidence, a.suggestedComment,
+      `Acceptance criterion${jiraKey ? ` in ${jiraKey}` : ''} "${a.criterion}" ${a.status === 'partial' ? 'seems to be only partly covered' : 'does not seem to be covered'}: ${a.evidence}`));
+  }
+  return out;
 }
 
 /**

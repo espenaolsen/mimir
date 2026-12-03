@@ -43,6 +43,8 @@ pnpm workspace, TypeScript everywhere.
   acceptance-criteria coverage, chunks and (nullable) before/after Mermaid flow diagrams. `buildChunks` validates chunks so no
   hunk is lost or shown twice. The Flow tab lazy-loads mermaid, runs `mermaid.parse` first and shows no diagram if it fails.
 - Findings are checked against the diff; ones GitHub can't place on a line go into the review summary.
+- Description claims and Jira criteria marked partial/missing/not_covered become findings automatically (`gapFindings` in
+  `reviews.ts`, tag `description-mismatch`, no line, so they land in the summary). The model is told not to duplicate them.
 - Every comment needs at least one tag; published comments are prefixed like `**[bug] [tests]**`.
 - "Needs attention" = review completed (or failed) and not opened since. Shown in nav, tab title and notifications.
 - `hiddenSystems`: repo-name prefixes hidden from the inbox (`convey` hides `convey` and `convey-*`).

@@ -152,19 +152,17 @@ export const demoServices: Services = {
       summary: 'Adds a retry loop for 429 responses. The approach is right, but the request message is reused across attempts, which throws on the first retry.',
       descriptionClaims: [
         { claim: 'Retries submissions that get 429', status: 'implemented', evidence: 'SettlementClient.cs:75-88' },
-        { claim: 'Respects the Retry-After header', status: 'missing', evidence: 'Fixed 2^attempt backoff' },
-        { claim: 'Max retries configurable', status: 'implemented', evidence: '_options.MaxRetries' },
+        { claim: 'Respects the Retry-After header', status: 'missing', evidence: 'Fixed 2^attempt backoff', suggestedComment: 'The description says Retry-After is respected, but the delay is always 2^attempt seconds. Could we read response.Headers.RetryAfter and fall back to the backoff only when it is missing?' },
+        { claim: 'Max retries configurable', status: 'implemented', evidence: '_options.MaxRetries', suggestedComment: null },
       ],
       acceptanceCriteria: [
-        { criterion: '429 is retried', status: 'covered', evidence: 'Retry loop' },
-        { criterion: 'Retry-After is respected', status: 'not_covered', evidence: 'Header never read' },
-        { criterion: 'Alert when retries are exhausted', status: 'not_covered', evidence: 'Only a log line per attempt' },
+        { criterion: '429 is retried', status: 'covered', evidence: 'Retry loop', suggestedComment: null },
+        { criterion: 'Retry-After is respected', status: 'not_covered', evidence: 'Header never read', suggestedComment: null },
+        { criterion: 'Alert when retries are exhausted', status: 'partial', evidence: 'Only a log line per attempt', suggestedComment: 'AC3 asks for an alert when retries are exhausted, but only a warning is logged per attempt. Is the alert planned for a follow-up PR?' },
       ],
       findings: [
         { title: 'The same HttpRequestMessage is sent on every retry', severity: 'high', tags: ['bug'], path: 'src/ElhubExchange/Settlement/SettlementClient.cs', line: 78, explanation: 'HttpClient refuses to send a request message twice, so the first retry throws InvalidOperationException instead of retrying.', suggestedComment: 'Build the request inside the loop (or clone it per attempt). As written, the second SendAsync throws "The request message was already sent".' },
-        { title: 'Retry-After header is ignored', severity: 'medium', tags: ['description-mismatch', 'bug'], path: 'src/ElhubExchange/Settlement/SettlementClient.cs', line: 86, explanation: 'The description says Retry-After is respected, but the delay is always 2^attempt seconds.', suggestedComment: 'The description mentions Retry-After, but the delay is always 2^attempt. Could we read response.Headers.RetryAfter and fall back to the backoff only when it is missing?' },
         { title: 'No test for exhausting all retries', severity: 'medium', tags: ['tests'], path: 'tests/ElhubExchange.Tests/SettlementClientTests.cs', line: 52, explanation: 'Only the happy path after one 429 is tested.', suggestedComment: 'Could you add a test where every attempt returns 429 and assert that SubmitAsync throws after MaxRetries?' },
-        { title: 'No alert when retries are exhausted', severity: 'low', tags: ['scope'], path: null, line: null, explanation: 'AC3 asks for an alert; only a warning is logged per attempt.', suggestedComment: 'AC3 asks for an alert when retries are exhausted. Is that planned for a follow-up PR?' },
       ],
       chunks: [
         { title: 'Retry loop in SubmitAsync', why: 'The core behaviour change: retry the Elhub call when it answers 429.', kind: 'behaviour', hunkIds: ['h2'] },
