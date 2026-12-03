@@ -28,6 +28,10 @@ type Tab = 'findings' | 'changes' | 'jira';
                   <span>Model: {{ r.model ?? "Copilot's default" }}{{ r.reasoningEffort ? ' (' + r.reasoningEffort + ')' : '' }}</span>
                   @if (r.result) { <a [href]="api.promptUrl(ref())" target="_blank" rel="noopener">Show prompt</a> }
                 </div>
+                <details class="desc">
+                  <summary>PR description</summary>
+                  <div class="desc-body">{{ pr.body.trim() || 'No description.' }}</div>
+                </details>
               }
             </div>
             <div class="row">
@@ -203,6 +207,9 @@ type Tab = 'findings' | 'changes' | 'jira';
   styles: `
     .head { background: #fff; border-bottom: 1px solid var(--border); }
     .branch { background: var(--grey-bg); padding: 2px 6px; border-radius: 4px; }
+    .desc { margin-top: 10px; font-size: 13px; }
+    .desc summary { cursor: pointer; color: var(--accent-dark); font-weight: 600; width: fit-content; }
+    .desc-body { margin-top: 8px; padding: 10px 12px; background: var(--grey-bg); border-radius: 8px; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text-2); line-height: 1.5; max-height: 320px; overflow-y: auto; }
     .banner { margin-top: 18px; padding: 12px 16px; border-radius: 10px; font-size: 13px; line-height: 1.5; }
     .tabs { display: flex; gap: 4px; margin-top: 16px; }
     .tabs button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 12px 14px; font: inherit; color: #4a505c; cursor: pointer; }
