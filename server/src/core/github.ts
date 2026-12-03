@@ -1,6 +1,6 @@
 import { Octokit } from '@octokit/rest';
 import { run } from './exec.js';
-import type { ChangedFile, InboxPr, PrDetails, PrRef, ReviewEvent } from './types.js';
+import type { ChangedFile, InboxPr, PrDetails, PrRef, ReviewEvent, ReviewedPr } from './types.js';
 
 let client: Octokit | null = null;
 
@@ -66,6 +66,31 @@ export async function listMyPrs(
     }),
   );
   return { prs: prs.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)), hidden };
+}
+
+/** PRs (open, closed and merged) where you have submitted a review, most recently updated first. */
+export async function listReviewedPrs(isHidden: (repo: string) => boolean): Promise<ReviewedPr[]> {
+  const octokit = await gh();
+  const res = await octokit.rest.search.issuesAndPullRequests({
+    q: 'is:pr reviewed-by:@me -author:@me archived:false',
+    per_page: 100,
+    sort: 'updated',
+  });
+  return res.data.items
+    .map((item): ReviewedPr => {
+      const { owner, repo } = parseRepoUrl(item.repository_url);
+      return {
+        owner,
+        repo,
+        number: item.number,
+        title: item.title,
+        author: item.user?.login ?? 'unknown',
+        url: item.html_url,
+        state: item.pull_request?.merged_at ? 'merged' : item.state === 'open' ? 'open' : 'closed',
+        updatedAt: item.updated_at,
+      };
+    })
+    .filter((p) => !isHidden(p.repo));
 }
 
 export async function getPrDetails(ref: PrRef): Promise<PrDetails> {

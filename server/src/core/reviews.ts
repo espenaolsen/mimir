@@ -14,6 +14,7 @@ import type {
   PrRef,
   ReviewEvent,
   ReviewRecord,
+  ReviewedPr,
 } from './types.js';
 import { prKey, type ReviewUsage } from './types.js';
 import { renderPrompt, type AnalysisInput, type ModelChoice, type RawAnalysis } from './agent.js';
@@ -23,6 +24,7 @@ import type { InlineComment } from './github.js';
 /** Everything that talks to the outside world. Swapped for fakes in demo mode. */
 export interface Services {
   listMyPrs(findJiraKey: (texts: string[]) => string | null, isHidden: (repo: string) => boolean): Promise<{ prs: InboxPr[]; hidden: number }>;
+  listReviewedPrs(isHidden: (repo: string) => boolean): Promise<ReviewedPr[]>;
   getPrDetails(ref: PrRef): Promise<PrDetails>;
   fetchJira(key: string): Promise<JiraIssue>;
   listJiraProjects(): Promise<JiraProject[]>;
@@ -83,6 +85,31 @@ export class ReviewService {
       .filter((r) => !this.isHidden(r.repo))
       .filter((r) => wanted.has(prKey(r)) || r.status === 'running' || r.status === 'queued');
     return { prs, reviews: reviews.map(summarise), hidden };
+  }
+
+  /**
+   * PRs you have reviewed before: GitHub's reviewed-by search (includes closed and merged PRs) plus any
+   * locally published review GitHub didn't list. Each comes with its stored review, if there is one.
+   */
+  async reviewed(): Promise<{ prs: ReviewedPr[]; reviews: ReviewSummary[]; error: string | null }> {
+    let prs: ReviewedPr[] = [];
+    let error: string | null = null;
+    try {
+      prs = await this.services.listReviewedPrs((repo) => this.isHidden(repo));
+    } catch (err) {
+      error = (err as Error).message; // local reviews are still shown
+    }
+    const local = store.all().filter((r) => !this.isHidden(r.repo));
+    const listed = new Set(prs.map(prKey));
+    for (const r of local) {
+      const last = r.published[r.published.length - 1];
+      if (last && !listed.has(prKey(r))) {
+        prs.push({ owner: r.owner, repo: r.repo, number: r.number, title: r.title, author: r.pr?.author ?? '', url: r.url, state: null, updatedAt: last.at });
+      }
+    }
+    prs.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+    const shown = new Set(prs.map(prKey));
+    return { prs, reviews: local.filter((r) => shown.has(prKey(r))).map(summarise), error };
   }
 
   /** "convey" hides the repo "convey" and every "convey-*" repo. */

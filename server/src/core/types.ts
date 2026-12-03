@@ -24,6 +24,16 @@ export interface InboxPr extends PrRef {
   reasons: ('review-requested' | 'assigned')[];
 }
 
+/** A PR you have reviewed before (from GitHub's reviewed-by search, or a locally published review). */
+export interface ReviewedPr extends PrRef {
+  title: string;
+  author: string;
+  url: string;
+  /** null when only known from a local review and GitHub didn't list it. */
+  state: 'open' | 'closed' | 'merged' | null;
+  updatedAt: string;
+}
+
 export interface ChangedFile {
   path: string;
   status: string;

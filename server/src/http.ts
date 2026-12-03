@@ -67,6 +67,7 @@ export function createApp(service: ReviewService, opts: HttpOptions): Hono {
   });
 
   app.get('/api/inbox', async (c) => c.json(await service.inbox()));
+  app.get('/api/reviewed', async (c) => c.json(await service.reviewed()));
 
   app.get('/api/models', async (c) => {
     try {

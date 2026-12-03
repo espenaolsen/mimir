@@ -5,7 +5,7 @@ import { analyse, listModels, stopAgent } from './core/agent.js';
 import { ensurePromptFiles, PROMPTS_DIR } from './core/prompts.js';
 import { configPath, loadConfig } from './core/config.js';
 import { demoServices } from './core/demo.js';
-import { getPrDetails, getRepoInstructions, listMyPrs, publishReview } from './core/github.js';
+import { getPrDetails, getRepoInstructions, listMyPrs, listReviewedPrs, publishReview } from './core/github.js';
 import { fetchJiraIssue, listJiraProjects } from './core/jira.js';
 import { ReviewService, type Services } from './core/reviews.js';
 import { createApp } from './http.js';
@@ -18,6 +18,7 @@ ensurePromptFiles();
 
 const realServices: Services = {
   listMyPrs,
+  listReviewedPrs,
   getPrDetails,
   fetchJira: (key) => fetchJiraIssue(key, config.jiraViewCommand),
   listJiraProjects: () => listJiraProjects(config.jiraProjectListCommand),
