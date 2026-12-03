@@ -106,12 +106,16 @@ export interface Claim {
   claim: string;
   status: 'implemented' | 'partial' | 'missing' | 'unclear';
   evidence: string;
+  /** Comment to the author when partial/missing; becomes a finding. Absent in reviews made before this existed. */
+  suggestedComment?: string | null;
 }
 
 export interface CriterionCoverage {
   criterion: string;
   status: 'covered' | 'partial' | 'not_covered' | 'unclear';
   evidence: string;
+  /** Comment to the author when partial/not covered; becomes a finding. Absent in older reviews. */
+  suggestedComment?: string | null;
 }
 
 /** Before/after control-flow diagrams as Mermaid source. Null in AnalysisResult when the flow doesn't meaningfully change. */
