@@ -4,7 +4,7 @@ type ReasoningEffort = NonNullable<Parameters<CopilotClient['createSession']>[0]
 import { z } from 'zod';
 import type { AppConfig } from './config.js';
 import { matchesGlob, parseHunks, renderHunk } from './diff.js';
-import type { AnalysisResult, Hunk, JiraIssue, PrDetails } from './types.js';
+import type { AnalysisResult, Hunk, JiraIssue, PrDetails, ReviewUsage } from './types.js';
 
 let client: CopilotClient | null = null;
 let starting: Promise<CopilotClient> | null = null;
@@ -146,7 +146,7 @@ export function renderPrompt(input: AnalysisInput, config: AppConfig): RenderedP
   return { system: `${input.instructions}\n\n${FIXED_RULES}`, user: text, hunks, skipped };
 }
 
-export async function analyse(input: AnalysisInput, config: AppConfig): Promise<RawAnalysis> {
+export async function analyse(input: AnalysisInput, config: AppConfig): Promise<{ analysis: RawAnalysis; usage: ReviewUsage | null }> {
   const c = await copilot();
   const { system, user } = renderPrompt(input, config);
   const session = await c.createSession({
@@ -157,8 +157,20 @@ export async function analyse(input: AnalysisInput, config: AppConfig): Promise<
     systemMessage: { mode: 'append', content: system },
   });
   try {
+    // Sum every model call of the session (retries, repair turns) as the SDK reports it.
+    const usage: ReviewUsage = { inputTokens: 0, outputTokens: 0, totalTokens: 0, calls: 0, models: [] };
+    session.on('assistant.usage', (e) => {
+      const d = e.data;
+      usage.inputTokens += d.inputTokens ?? 0;
+      usage.outputTokens += d.outputTokens ?? 0;
+      usage.calls++;
+      const model = d.modelDisplayName ?? d.model;
+      if (model && !usage.models.includes(model)) usage.models.push(model);
+    });
     const schema = analysisSchema(config.tags);
-    return await session.sendAndWait(user, schema, 15 * 60_000);
+    const analysis = await session.sendAndWait(user, schema, 15 * 60_000);
+    usage.totalTokens = usage.inputTokens + usage.outputTokens;
+    return { analysis, usage: usage.calls ? usage : null };
   } finally {
     await session.disconnect().catch(() => {});
     await c.deleteSession(session.sessionId).catch(() => {});

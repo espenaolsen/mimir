@@ -15,7 +15,7 @@ import type {
   ReviewEvent,
   ReviewRecord,
 } from './types.js';
-import { prKey } from './types.js';
+import { prKey, type ReviewUsage } from './types.js';
 import { renderPrompt, type AnalysisInput, type ModelChoice, type RawAnalysis } from './agent.js';
 import { buildInstructions } from './prompts.js';
 import type { InlineComment } from './github.js';
@@ -28,7 +28,7 @@ export interface Services {
   listJiraProjects(): Promise<JiraProject[]>;
   listModels(): Promise<ModelChoice[]>;
   getRepoInstructions(ref: PrRef, sha: string): Promise<string | null>;
-  analyse(input: AnalysisInput): Promise<RawAnalysis>;
+  analyse(input: AnalysisInput): Promise<{ analysis: RawAnalysis; usage: ReviewUsage | null }>;
   publishReview(ref: PrRef, commitId: string, event: ReviewEvent, body: string, comments: InlineComment[]): Promise<string>;
 }
 
@@ -313,7 +313,8 @@ export class ReviewService {
       store.savePrompt(ref, `# Model\n${input.model ?? "Copilot's default"}${input.reasoningEffort ? ` (reasoning: ${input.reasoningEffort})` : ''}\n\n# System instructions\n\n${system}\n\n# Prompt\n\n${user}\n`);
 
       step(`Copilot is reviewing the changes${input.model ? ` (${input.model})` : ''}`);
-      const raw = await this.services.analyse(input);
+      const { analysis: raw, usage } = await this.services.analyse(input);
+      r.usage = usage;
 
       step('Checking line numbers');
       const lineSets = new Map(pr.files.map((f) => [f.path, commentableLines(f.patch)]));

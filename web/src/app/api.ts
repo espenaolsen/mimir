@@ -46,6 +46,7 @@ export interface OwnComment { id: string; path: string; line: number; body: stri
 export interface ReviewRecord extends PrRef {
   title: string; url: string; headSha: string; status: JobStatus; step: string | null; error: string | null;
   model: string | null; reasoningEffort: string | null;
+  usage?: { inputTokens: number; outputTokens: number; totalTokens: number; calls: number; models: string[] } | null;
   queuedAt: string; completedAt: string | null; seenAt: string | null;
   pr: { title: string; body: string; author: string; url: string; headSha: string; headRef: string; baseRef: string; files: ChangedFile[] } | null;
   jira: { key: string; summary: string; status: string; type: string; description: string } | null;
