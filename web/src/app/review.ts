@@ -1,6 +1,6 @@
 import { Component, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Api, Finding, PrRef, ReviewRecord, keyOf } from './api';
+import { Api, Finding, OwnComment, PrRef, ReviewRecord, keyOf, tagHue } from './api';
 import { Changes } from './changes';
 import { Flow } from './flow';
 import { StartDialog } from './start-dialog';
@@ -85,7 +85,7 @@ type Tab = 'findings' | 'changes' | 'flow' | 'jira';
                 <div class="row" role="group" aria-label="Filter by tag">
                   <button class="tag" [class.on]="!tagFilter()" (click)="tagFilter.set(null)">All</button>
                   @for (t of usedTags(); track t) {
-                    <button class="tag" [class.on]="tagFilter() === t" (click)="tagFilter.set(t)">{{ t }}</button>
+                    <button class="tag colored" [class.on]="tagFilter() === t" [style.--h]="hue(t)" (click)="tagFilter.set(t)">{{ t }}</button>
                   }
                 </div>
 
@@ -98,7 +98,7 @@ type Tab = 'findings' | 'changes' | 'flow' | 'jira';
                         <span class="pill sev-{{ f.severity }}">{{ cap(f.severity) }}</span>
                         @for (t of api.tags(); track t) {
                           @if (tags.includes(t) || editingTags() === f.id) {
-                            <button class="tag" [class.on]="tags.includes(t)" [disabled]="editingTags() !== f.id"
+                            <button class="tag colored" [class.on]="tags.includes(t)" [style.--h]="hue(t)" [disabled]="editingTags() !== f.id"
                                     (click)="toggleTag(f, tags, t)">{{ t }}</button>
                           }
                         }
@@ -158,7 +158,7 @@ type Tab = 'findings' | 'changes' | 'flow' | 'jira';
                     </label>
                     <div class="row" role="group" aria-label="Tags">
                       @for (t of api.tags(); track t) {
-                        <button class="tag" [class.on]="draftTags().includes(t)" (click)="toggleDraftTag(t)">{{ t }}</button>
+                        <button class="tag colored" [class.on]="draftTags().includes(t)" [style.--h]="hue(t)" (click)="toggleDraftTag(t)">{{ t }}</button>
                       }
                     </div>
                     <label class="field">Comment
@@ -169,9 +169,26 @@ type Tab = 'findings' | 'changes' | 'flow' | 'jira';
                   @for (c of r.ownComments; track c.id) {
                     <div class="own">
                       <div class="spread"><span class="mono muted">{{ c.path }}:{{ c.line }}</span>
-                        <button class="btn ghost small" (click)="removeComment(c.id)">Remove</button></div>
-                      <div class="row" style="margin: 4px 0">@for (t of c.tags; track t) { <span class="tag">{{ t }}</span> }</div>
-                      <div>{{ c.body }}</div>
+                        <span class="row">
+                          @if (editingComment() === c.id) {
+                            <button class="btn primary small" (click)="saveOwn(c.id)" [disabled]="!editBody().trim() || editTags().length === 0">Save</button>
+                            <button class="btn ghost small" (click)="editingComment.set(null)">Cancel</button>
+                          } @else {
+                            <button class="btn ghost small" (click)="editOwn(c)">Edit</button>
+                            <button class="btn ghost small" (click)="removeComment(c.id)">Remove</button>
+                          }
+                        </span></div>
+                      @if (editingComment() === c.id) {
+                        <div class="row" style="margin: 4px 0" role="group" aria-label="Edit tags">
+                          @for (t of api.tags(); track t) {
+                            <button class="tag colored" [class.on]="editTags().includes(t)" [style.--h]="hue(t)" (click)="toggleEditTag(t)">{{ t }}</button>
+                          }
+                        </div>
+                        <textarea [value]="editBody()" (input)="editBody.set($any($event.target).value)"></textarea>
+                      } @else {
+                        <div class="row" style="margin: 4px 0">@for (t of c.tags; track t) { <span class="tag colored on" [style.--h]="hue(t)">{{ t }}</span> }</div>
+                        <div>{{ c.body }}</div>
+                      }
                     </div>
                   }
                 </section>
@@ -250,6 +267,10 @@ export class Review {
   protected readonly draftPath = signal('');
   protected readonly draftLine = signal<number | null>(null);
   protected readonly draftTags = signal<string[]>([]);
+  protected readonly editingComment = signal<string | null>(null);
+  protected readonly editBody = signal('');
+  protected readonly editTags = signal<string[]>([]);
+  protected readonly hue = tagHue;
   protected readonly draftBody = signal('');
 
   protected readonly ref = computed<PrRef>(() => ({ owner: this.owner(), repo: this.repo(), number: Number(this.number()) }));
@@ -350,6 +371,12 @@ export class Review {
   async addComment() {
     await this.run(this.api.addComment(this.ref(), { path: this.draftPath(), line: this.draftLine()!, body: this.draftBody(), tags: this.draftTags() }));
     if (!this.error()) { this.draftBody.set(''); this.draftLine.set(null); this.draftTags.set([]); }
+  }
+  editOwn(c: OwnComment) { this.editBody.set(c.body); this.editTags.set([...c.tags]); this.editingComment.set(c.id); }
+  toggleEditTag(t: string) { this.editTags.update((ts) => (ts.includes(t) ? ts.filter((x) => x !== t) : [...ts, t])); }
+  async saveOwn(id: string) {
+    await this.run(this.api.updateComment(this.ref(), id, { body: this.editBody(), tags: this.editTags() }));
+    if (!this.error()) this.editingComment.set(null);
   }
   removeComment(id: string) { void this.run(this.api.removeComment(this.ref(), id)); }
 

@@ -98,6 +98,7 @@ export function createApp(service: ReviewService, opts: HttpOptions): Hono {
   app.patch(`${base}/findings/:id`, async (c) => c.json(service.updateFinding(ref(c), c.req.param('id'), await c.req.json())));
   app.patch(`${base}/chunks/:id`, async (c) => c.json(service.updateChunk(ref(c), c.req.param('id'), await c.req.json())));
   app.post(`${base}/comments`, async (c) => c.json(service.addComment(ref(c), await c.req.json())));
+  app.patch(`${base}/comments/:id`, async (c) => c.json(service.updateComment(ref(c), c.req.param('id'), await c.req.json())));
   app.delete(`${base}/comments/:id`, (c) => c.json(service.removeComment(ref(c), c.req.param('id'))));
   app.post(`${base}/publish`, async (c) => {
     const body = await c.req.json<{ event: ReviewEvent; body: string; include: string[] }>();

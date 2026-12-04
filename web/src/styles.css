@@ -51,6 +51,8 @@ code, .mono { font-family: var(--mono); font-size: 12px; }
   border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-2); cursor: default; font-family: inherit; }
 button.tag { cursor: pointer; }
 .tag.on { background: var(--text); border-color: var(--text); color: #fff; }
+.tag.colored { --h: 200; background: hsl(var(--h) 85% 94%); border-color: hsl(var(--h) 70% 78%); color: hsl(var(--h) 65% 28%); }
+.tag.colored.on { background: hsl(var(--h) 75% 46%); border-color: hsl(var(--h) 75% 40%); color: #fff; }
 
 input[type=text], input[type=number], textarea, select { font: inherit; border: 1px solid #d5d9e0; border-radius: 8px;
   padding: 8px 10px; background: var(--surface); color: var(--text); width: 100%; }

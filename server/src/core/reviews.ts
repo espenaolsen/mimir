@@ -240,6 +240,21 @@ export class ReviewService {
     return r;
   }
 
+  updateComment(ref: PrRef, id: string, patch: { body?: string; tags?: string[] }): ReviewRecord {
+    const r = this.get(ref);
+    const c = r.ownComments.find((x) => x.id === id);
+    if (!c) throw new HttpError(404, `No comment ${id}`);
+    const body = patch.body ?? c.body;
+    const tags = patch.tags ?? c.tags;
+    this.checkTags(tags);
+    if (tags.length === 0) throw new HttpError(400, 'Pick at least one tag');
+    if (!body.trim()) throw new HttpError(400, 'Comment is empty');
+    c.body = body;
+    c.tags = [...new Set(tags)];
+    this.save(r);
+    return r;
+  }
+
   removeComment(ref: PrRef, id: string): ReviewRecord {
     const r = this.get(ref);
     r.ownComments = r.ownComments.filter((c) => c.id !== id);
