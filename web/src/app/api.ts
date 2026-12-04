@@ -45,6 +45,13 @@ export interface Finding {
   explanation: string; suggestedComment: string; inline: boolean;
 }
 export interface FindingState { queued?: boolean; dismissed?: boolean; comment?: string; tags?: string[]; }
+/** Stable hue (0-359) per tag name, used for coloured tag chips. */
+export function tagHue(tag: string): number {
+  let h = 0;
+  for (const ch of tag) h = (h * 31 + ch.charCodeAt(0)) % 360;
+  return h;
+}
+
 export interface OwnComment { id: string; path: string; line: number; body: string; tags: string[]; }
 
 export interface ReviewRecord extends PrRef {
@@ -135,6 +142,7 @@ export class Api {
     return this.request<ReviewRecord>('PATCH', `${path(ref)}/chunks/${id}`, { reviewed });
   }
   addComment(ref: PrRef, c: Omit<OwnComment, 'id'>) { return this.request<ReviewRecord>('POST', `${path(ref)}/comments`, c); }
+  updateComment(ref: PrRef, id: string, patch: { body?: string; tags?: string[] }) { return this.request<ReviewRecord>('PATCH', `/comments/${id}`, patch); }
   removeComment(ref: PrRef, id: string) { return this.request<ReviewRecord>('DELETE', `${path(ref)}/comments/${id}`); }
   publish(ref: PrRef, body: { event: ReviewEvent; body: string; include: string[] }) {
     return this.request<ReviewRecord>('POST', `${path(ref)}/publish`, body);
