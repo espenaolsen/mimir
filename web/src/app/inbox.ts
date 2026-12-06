@@ -128,7 +128,7 @@ interface Row {
                     <button class="btn primary" (click)="start([r.pr])">Start review</button>
                   } @else if (busy(r)) {
                     <button class="btn" disabled>Reviewing…</button>
-                  } @else if (r.s.status === 'failed' || r.stale) {
+                  } @else if (r.s.status === 'failed' || r.stale || r.s.incomplete) {
                     <button class="btn" (click)="start([r.pr])">Re-run</button>
                   } @else {
                     <a class="btn" [class.primary]="r.s.needsAttention" [routerLink]="link(r.pr)">Open</a>
@@ -272,7 +272,7 @@ export class Inbox {
 }
 
 function matches(r: Row, f: Filter) {
-  if (f === 'attention') return !!r.s?.needsAttention || r.stale;
+  if (f === 'attention') return !!r.s?.needsAttention || r.stale || !!r.s?.incomplete;
   if (f === 'new') return !r.s;
   if (f === 'running') return r.s?.status === 'queued' || r.s?.status === 'running';
   return true;
@@ -286,6 +286,7 @@ function describe(s: ReviewSummary | undefined, stale: boolean): { label: string
     case 'failed': return { label: 'Failed', note: s.error ?? '', cls: 'bad' };
   }
   if (stale) return { label: 'New commits', note: 'Pushed after the review. Re-run to update.', cls: 'warn' };
+  if (s.incomplete) return { label: 'Incomplete', note: 'The model returned next to nothing. Re-run with a stronger model.', cls: 'warn' };
   const counts = `${s.findings} findings${s.high ? `, ${s.high} high` : ''}`;
   if (s.needsAttention) return { label: 'Ready for you', note: counts, cls: s.high ? 'bad' : 'ok' };
   if (s.publishedAt) return { label: 'Published', note: counts, cls: 'ok' };

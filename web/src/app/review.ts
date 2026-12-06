@@ -45,6 +45,17 @@ type Tab = 'findings' | 'changes' | 'flow' | 'jira';
             </div>
           </div>
 
+          @if (r.incomplete && r.status === 'completed') {
+            <div class="banner warn" role="alert">
+              <div class="spread">
+                <div>
+                  <strong>This review looks incomplete.</strong> The model may be too small for this PR. Try Re-run review with a stronger model.
+                  <div style="margin-top: 4px; font-size: 12px">{{ r.incomplete }}</div>
+                </div>
+                <button class="btn" (click)="rerun()" [disabled]="running()">Re-run review</button>
+              </div>
+            </div>
+          }
           @if (r.result) {
             <div class="banner {{ matchClass() }}">
               <strong>{{ matchText() }}</strong> {{ r.result.summary }}

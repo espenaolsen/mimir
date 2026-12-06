@@ -45,6 +45,9 @@ pnpm workspace, TypeScript everywhere.
 - Findings are checked against the diff; ones GitHub can't place on a line go into the review summary.
 - Description claims and Jira criteria marked partial/missing/not_covered become findings automatically (`gapFindings` in
   `reviews.ts`, tag `description-mismatch`, no line, so they land in the summary). The model is told not to duplicate them.
+- A pass can "succeed" with an almost empty result (small models). `incompleteReason` in `reviews.ts` flags that
+  (`ReviewRecord.incomplete`, `ReviewSummary.incomplete`): banner on the review page, "Incomplete" in the inbox and
+  Reviewed lists, counted under "Needs attention". In demo mode PR #409 simulates it.
 - Every comment needs at least one tag; published comments are prefixed like `**[bug] [tests]**`.
 - "Needs attention" = review completed (or failed) and not opened since. Shown in nav, tab title and notifications.
 - `hiddenSystems`: repo-name prefixes hidden from the inbox (`convey` hides `convey` and `convey-*`).

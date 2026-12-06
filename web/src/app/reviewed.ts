@@ -50,6 +50,7 @@ type StateFilter = 'all' | 'open' | 'merged' | 'closed';
                 <td>
                   @if (p.review; as r) {
                     <span class="pill {{ r.publishedAt ? 'ok' : 'neutral' }}">{{ r.publishedAt ? 'Published' : 'Not published' }}</span>
+                    @if (r.incomplete) { <span class="pill warn" title="The model returned next to nothing; re-run with a stronger model">Incomplete</span> }
                     <div class="muted small-line">{{ r.findings }} findings{{ r.high ? ', ' + r.high + ' high' : '' }}</div>
                   } @else { <span class="muted">—</span> }
                 </td>

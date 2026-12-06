@@ -28,6 +28,7 @@ export interface StartTarget extends PrRef { title: string; url: string; headSha
 export interface ReviewSummary extends PrRef {
   title: string; url: string;
   status: JobStatus; step: string | null; error: string | null; needsAttention: boolean;
+  incomplete: boolean;
   high: number; findings: number; queued: number; publishedAt: string | null; reviewedSha: string;
 }
 
@@ -58,6 +59,8 @@ export interface ReviewRecord extends PrRef {
   title: string; url: string; headSha: string; status: JobStatus; step: string | null; error: string | null;
   model: string | null; reasoningEffort: string | null;
   usage?: { inputTokens: number; outputTokens: number; totalTokens: number; calls: number; models: string[] } | null;
+  /** Why the review looks incomplete (model returned next to nothing); null/absent when it looks fine. */
+  incomplete?: string | null;
   queuedAt: string; completedAt: string | null; seenAt: string | null;
   pr: { title: string; body: string; author: string; url: string; headSha: string; headRef: string; baseRef: string; files: ChangedFile[] } | null;
   jira: { key: string; summary: string; status: string; type: string; description: string } | null;

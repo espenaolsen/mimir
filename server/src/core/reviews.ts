@@ -42,6 +42,8 @@ export interface ReviewSummary extends PrRef {
   step: string | null;
   error: string | null;
   needsAttention: boolean;
+  /** The model returned next to nothing; the review should be re-run, probably with a stronger model. */
+  incomplete: boolean;
   high: number;
   findings: number;
   queued: number;
@@ -357,6 +359,7 @@ export class ReviewService {
       step(`Copilot is reviewing the changes${input.model ? ` (${input.model})` : ''}`);
       const { analysis: raw, usage } = await this.services.analyse(input);
       r.usage = usage;
+      r.incomplete = incompleteReason(raw, usage, hunks);
 
       step('Checking line numbers');
       const lineSets = new Map(pr.files.map((f) => [f.path, commentableLines(f.patch)]));
@@ -390,6 +393,27 @@ export class ReviewService {
       this.save(r);
     }
   }
+}
+
+/**
+ * Smaller models sometimes hand back an essentially empty result (or say they couldn't finish) and the pass
+ * still "succeeds". Returns why the result looks incomplete, or null when it looks fine. Heuristics, so they
+ * are deliberately narrow: an empty result for a non-trivial diff, a "could not complete" summary, or a
+ * tiny answer to a big prompt.
+ */
+export function incompleteReason(raw: RawAnalysis, usage: ReviewUsage | null, hunks: Hunk[]): string | null {
+  const reasons: string[] = [];
+  const changedLines = hunks.reduce((n, h) => n + h.lines.filter((l) => l.kind !== 'ctx').length, 0);
+  const nothing =
+    raw.findings.length === 0 && (raw.descriptionClaims ?? []).length === 0 && (raw.acceptanceCriteria ?? []).length === 0 && (raw.chunks ?? []).length === 0;
+  if (nothing && changedLines >= 5) reasons.push('The model returned no findings, claims or change groups for a non-trivial diff.');
+  if (/\b(could not|couldn't|cannot|can't|unable to|was not able to)\b[^.]{0,60}\b(complete|finish|review|analy[sz]e)/i.test(raw.summary ?? '')) {
+    reasons.push('The model said it could not complete the review.');
+  }
+  if (usage && usage.outputTokens < 300 && usage.inputTokens > 10_000) {
+    reasons.push(`The model answered with only ${usage.outputTokens} tokens to a prompt of ${usage.inputTokens}.`);
+  }
+  return reasons.length ? reasons.join(' ') : null;
 }
 
 /**
@@ -473,6 +497,7 @@ export function summarise(r: ReviewRecord): ReviewSummary {
     step: r.step,
     error: r.error,
     needsAttention: (r.status === 'completed' || r.status === 'failed') && !r.seenAt,
+    incomplete: r.status === 'completed' && !!r.incomplete,
     high: findings.filter((f) => f.severity === 'high' && !r.findingState[f.id]?.dismissed).length,
     findings: findings.length,
     queued,

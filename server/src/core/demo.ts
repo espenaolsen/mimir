@@ -145,6 +145,11 @@ export const demoServices: Services = {
   },
   async analyse(input) {
     await sleep(4000 + Math.random() * 4000);
+    if (input.pr.number === 409) {
+      // Simulates a too-small model that hands back next to nothing, to try the "incomplete review" banner.
+      const usage = { inputTokens: 21000, outputTokens: 163, totalTokens: 21163, calls: 1, models: [input.model ?? 'demo-fast'] };
+      return { usage, analysis: { summary: 'The review could not be completed in this response.', descriptionClaims: [], acceptanceCriteria: [], findings: [], chunks: [], flow: null } };
+    }
     const inputTokens = 18000 + Math.floor(Math.random() * 6000);
     const outputTokens = 2500 + Math.floor(Math.random() * 1500);
     const usage = { inputTokens, outputTokens, totalTokens: inputTokens + outputTokens, calls: 1, models: [input.model ?? 'demo-balanced'] };
