@@ -185,6 +185,8 @@ export interface ReviewRecord extends PrRef {
   reasoningEffort: string | null;
   /** Absent on reviews stored before usage tracking, and null when the SDK reported nothing. */
   usage?: ReviewUsage | null;
+  /** Why the finished review looks incomplete (model returned next to nothing), or null/absent when it looks fine. */
+  incomplete?: string | null;
   queuedAt: string;
   completedAt: string | null;
   /** Last time you opened the completed review. */
