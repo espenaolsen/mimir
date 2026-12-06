@@ -96,7 +96,9 @@ export interface Finding {
   tags: string[];
   path: string | null;
   line: number | null;
-  explanation: string;
+  /** Only on reviews made before the comment became self-contained; new reviews have just suggestedComment. */
+  explanation?: string;
+  /** The one comment: what the reviewer reads in Mímir and what is posted on GitHub. */
   suggestedComment: string;
   /** True when path/line is a line GitHub accepts an inline comment on. */
   inline: boolean;

@@ -43,7 +43,8 @@ export interface FlowDiagrams { caption: string; before: string | null; after: s
 export interface ChangedFile { path: string; status: string; additions: number; deletions: number; patch: string | null; }
 export interface Finding {
   id: string; title: string; severity: Severity; tags: string[]; path: string | null; line: number | null;
-  explanation: string; suggestedComment: string; inline: boolean;
+  /** Only on reviews made before the comment became self-contained. */
+  explanation?: string; suggestedComment: string; inline: boolean;
 }
 export interface FindingState { queued?: boolean; dismissed?: boolean; comment?: string; tags?: string[]; }
 /** Stable hue (0-359) per tag name, used for coloured tag chips. */
