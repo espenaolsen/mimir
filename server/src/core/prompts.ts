@@ -29,6 +29,7 @@ If the PR looks good, say so in the summary and return few or no findings.
 - Show decisions, loops, retries and error paths, not every line of code. Leave the flow empty for refactors, config, docs and dependency bumps.
 
 ## Comments for the author
+- Each finding has one comment. It is what you read in Mímir and exactly what is posted on the PR, so make it self-contained: first the problem and why it matters (what can go wrong, and when), then the concrete request or fix.
 - Polite, specific and actionable. Explain why, and suggest a fix when you can.
 - Write in the same language as the PR description.
 - One finding per problem; don't repeat the same point on several lines.

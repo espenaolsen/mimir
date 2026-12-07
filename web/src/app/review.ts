@@ -123,11 +123,13 @@ type Tab = 'findings' | 'changes' | 'flow' | 'jira';
                         @if (!f.inline) { · goes in the summary }
                       </span>
                     </div>
-                    <h3 style="font-size: 15px; margin-bottom: 6px">{{ f.title }}</h3>
-                    <p style="margin: 0 0 12px; color: var(--text-2); line-height: 1.55">{{ f.explanation }}</p>
+                    <h3 style="font-size: 15px; margin-bottom: 10px">{{ f.title }}</h3>
+                    @if (f.explanation) {
+                      <p style="margin: 0 0 12px; color: var(--text-2); line-height: 1.55">{{ f.explanation }}</p>
+                    }
                     <label class="field" style="margin-bottom: 12px">
-                      Comment for GitHub
-                      <textarea [value]="st.comment ?? f.suggestedComment" (change)="saveComment(f, $any($event.target).value)"></textarea>
+                      Comment (posted to GitHub as written)
+                      <textarea rows="5" [value]="st.comment ?? f.suggestedComment" (change)="saveComment(f, $any($event.target).value)"></textarea>
                     </label>
                     <div class="row">
                       @if (st.queued) {

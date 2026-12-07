@@ -423,24 +423,23 @@ export function incompleteReason(raw: RawAnalysis, usage: ReviewUsage | null, hu
  */
 export function gapFindings(raw: Pick<RawAnalysis, 'descriptionClaims' | 'acceptanceCriteria'>, jiraKey: string | null, allowedTags: string[]): RawAnalysis['findings'] {
   const tags = allowedTags.includes('description-mismatch') ? ['description-mismatch'] : [];
-  const make = (what: string, source: string, partial: boolean, evidence: string, comment: string | null | undefined, fallback: string): RawAnalysis['findings'][number] => ({
+  const make = (what: string, source: string, partial: boolean, comment: string | null | undefined, fallback: string): RawAnalysis['findings'][number] => ({
     title: `${source} ${partial ? 'only partly met' : 'not met'}: ${what}`,
     severity: partial ? 'low' : 'medium',
     tags,
     path: null,
     line: null,
-    explanation: evidence ? `${what} (${evidence})` : what,
     suggestedComment: comment?.trim() || fallback,
   });
   const out: RawAnalysis['findings'] = [];
   for (const c of raw.descriptionClaims ?? []) {
     if (c.status !== 'partial' && c.status !== 'missing') continue;
-    out.push(make(c.claim, 'PR description', c.status === 'partial', c.evidence, c.suggestedComment,
+    out.push(make(c.claim, 'PR description', c.status === 'partial', c.suggestedComment,
       `The PR description says "${c.claim}", but this ${c.status === 'partial' ? 'seems to be only partly implemented' : 'does not seem to be implemented'}: ${c.evidence}`));
   }
   for (const a of raw.acceptanceCriteria ?? []) {
     if (a.status !== 'partial' && a.status !== 'not_covered') continue;
-    out.push(make(a.criterion, jiraKey ?? 'Jira', a.status === 'partial', a.evidence, a.suggestedComment,
+    out.push(make(a.criterion, jiraKey ?? 'Jira', a.status === 'partial', a.suggestedComment,
       `Acceptance criterion${jiraKey ? ` in ${jiraKey}` : ''} "${a.criterion}" ${a.status === 'partial' ? 'seems to be only partly covered' : 'does not seem to be covered'}: ${a.evidence}`));
   }
   return out;

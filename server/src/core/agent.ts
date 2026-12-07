@@ -60,8 +60,11 @@ function analysisSchema(tags: string[]) {
         tags: z.array(z.enum(tags as [string, ...string[]])).describe('At least one tag.'),
         path: z.string().nullable().describe('File path exactly as in the diff, or null if not tied to a file.'),
         line: z.number().nullable().describe('New-file line number shown in the left column of the numbered diff, or null.'),
-        explanation: z.string().describe('Why this matters, for the reviewer.'),
-        suggestedComment: z.string().describe('Comment to post on the PR, addressed to the author. Polite, specific, actionable.'),
+        suggestedComment: z
+          .string()
+          .describe(
+            'The one comment for this finding: what the reviewer reads and exactly what is posted on the PR, addressed to the author. Self-contained: first the problem and why it matters (what can go wrong and when), then the concrete request or fix. Polite and specific.',
+          ),
       }),
     ),
     chunks: z
@@ -90,6 +93,7 @@ const FIXED_RULES = `Only cite line numbers that appear in the numbered diff. Ne
 Group the hunks into chunks of related changes (by intent, not by file) so a human can review one idea at a time.
 Renames, formatting, usings/imports and other changes with no behaviour change go in "mechanical" chunks.
 Use only the allowed tags. Give every finding at least one tag.
+A finding has a short title and one comment (suggestedComment). There is no separate explanation: the comment is what the reviewer reads and what is posted on GitHub, so it must carry the full context itself, the problem and why it matters followed by what you ask the author to do. Do not write a comment that only makes sense next to the title.
 Every description claim or acceptance criterion you mark partial, missing or not_covered is turned into a finding for the reviewer automatically (using its suggestedComment). Do not add a separate finding for the same gap; use findings for problems in the code.
 Flow diagrams: fill "flow" only when the PR meaningfully changes control flow (new branches, retries, reordered steps, error paths, state transitions). Otherwise return null. Pick the single most important flow.
 Write "before" and "after" as Mermaid source starting with "flowchart TD". Put every node label in double quotes, e.g. A["Send request"], use only letters and digits in node ids, label decisions like B{"Status 429?"} and edges like A -->|"yes"| B. Use no other diagram types, no styling, no click handlers, no HTML. Keep each diagram under about 15 nodes and use the same wording for unchanged steps in both.
