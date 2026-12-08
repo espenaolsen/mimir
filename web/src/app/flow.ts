@@ -1,6 +1,7 @@
 import { Component, effect, inject, input, signal } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { FlowDiagrams } from './api';
+import { Theme } from './theme';
 
 interface Diagram {
   label: string;
@@ -15,19 +16,20 @@ let counter = 0;
 
 /** Loads mermaid on first use so it stays out of the initial bundle. */
 function loadMermaid(): Promise<Mermaid> {
-  mermaidPromise ??= import('mermaid').then((m) => {
-    m.default.initialize({
-      startOnLoad: false,
-      securityLevel: 'strict', // sanitises labels, no click handlers or raw HTML
-      theme: 'neutral', // the app has a single light theme
-      htmlLabels: false, // plain SVG text, so no foreignObject
-      flowchart: { htmlLabels: false, wrappingWidth: 400 },
-      fontFamily: 'Inter, system-ui, sans-serif',
-    });
-    return m.default;
-  });
+  mermaidPromise ??= import('mermaid').then((m) => m.default);
   mermaidPromise.catch(() => (mermaidPromise = null));
   return mermaidPromise;
+}
+
+function configure(mermaid: Mermaid, theme: 'light' | 'dark') {
+  mermaid.initialize({
+    startOnLoad: false,
+    securityLevel: 'strict', // sanitises labels, no click handlers or raw HTML
+    theme: theme === 'dark' ? 'dark' : 'neutral',
+    htmlLabels: false, // plain SVG text, so no foreignObject
+    flowchart: { htmlLabels: false, wrappingWidth: 400 },
+    fontFamily: 'Inter, system-ui, sans-serif',
+  });
 }
 
 /** Before/after control-flow diagrams. The Mermaid source is parsed first; a diagram that doesn't parse is not drawn. */
@@ -77,6 +79,7 @@ function loadMermaid(): Promise<Mermaid> {
 })
 export class Flow {
   private readonly sanitizer = inject(DomSanitizer);
+  private readonly theme = inject(Theme);
   /** undefined = review predates the Flow tab, null = no flow change. */
   readonly flow = input<FlowDiagrams | null | undefined>();
 
@@ -86,12 +89,13 @@ export class Flow {
   constructor() {
     effect((onCleanup) => {
       const flow = this.flow();
+      const theme = this.theme.resolved(); // redraw when the theme changes
       let stale = false;
       onCleanup(() => (stale = true));
       this.diagrams.set([]);
       if (!flow) return;
       this.loading.set(true);
-      void this.draw(flow).then((d) => {
+      void this.draw(flow, theme).then((d) => {
         if (stale) return;
         this.diagrams.set(d);
         this.loading.set(false);
@@ -99,7 +103,7 @@ export class Flow {
     });
   }
 
-  private async draw(flow: FlowDiagrams): Promise<Diagram[]> {
+  private async draw(flow: FlowDiagrams, theme: 'light' | 'dark'): Promise<Diagram[]> {
     const items = [
       { label: 'Before', source: flow.before },
       { label: 'After', source: flow.after },
@@ -111,6 +115,7 @@ export class Flow {
       return items.map((i) => ({ ...i, svg: null, error: `Could not load Mermaid: ${(e as Error).message}` }));
     }
     // One at a time: mermaid keeps global state, and a failed diagram must not affect the other.
+    configure(mermaid, theme);
     const result: Diagram[] = [];
     for (const i of items) result.push(await this.drawOne(mermaid, i));
     return result;
