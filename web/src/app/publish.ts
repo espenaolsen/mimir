@@ -102,7 +102,7 @@ interface Item {
               {{ it.where }}
             </label>
             <div class="row">
-              @if (it.severity) { <span class="pill sev-{{ it.severity }}">{{ it.source }}</span> } @else { <span class="pill" style="background: var(--text); color: #fff">{{ it.source }}</span> }
+              @if (it.severity) { <span class="pill sev-{{ it.severity }}">{{ it.source }}</span> } @else { <span class="pill" style="background: var(--text); color: var(--bg)">{{ it.source }}</span> }
               @if (!it.inline) { <span class="pill neutral">In summary</span> }
             </div>
           </div>
@@ -116,8 +116,8 @@ interface Item {
   `,
   styles: `
     .banner { padding: 12px 16px; border-radius: 10px; margin-bottom: 16px; }
-    .picked { border-color: #9db0f2; }
-    .itemhead { padding: 10px 16px; background: #f7f8fb; border-bottom: 1px solid var(--border-soft); border-radius: 12px 12px 0 0; }
+    .picked { border-color: var(--picked); }
+    .itemhead { padding: 10px 16px; background: var(--surface-2); border-bottom: 1px solid var(--border-soft); border-radius: 12px 12px 0 0; }
     .choice { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; }
     .choice.on { border-color: var(--accent); background: var(--accent-soft); }
   `,

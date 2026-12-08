@@ -51,7 +51,7 @@ import { Api, ModelChoice, StartTarget } from './api';
   `,
   styles: `
     dialog { border: 1px solid var(--border); border-radius: 12px; padding: 20px 22px; width: min(520px, calc(100vw - 32px)); }
-    dialog::backdrop { background: rgba(22, 24, 29, 0.35); }
+    dialog::backdrop { background: var(--backdrop); }
     .targets { margin: 0; padding: 0 0 0 18px; max-height: 160px; overflow: auto; font-size: 13px; line-height: 1.6; }
   `,
 })

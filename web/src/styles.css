@@ -6,8 +6,29 @@
   --red: #cf222e; --red-bg: #fde8e8; --red-fg: #a4161a;
   --amber-bg: #fff1d6; --amber-fg: #7a4a00;
   --blue-bg: #e8eefd; --grey-bg: #f0f1f4;
+  --surface-2: #f7f8fb; --surface-3: #fbfbfc; --text-nav: #4a505c; --input-border: #d5d9e0; --line-no: #6b7180;
+  --add-bg: #e6f6ea; --del-bg: #fdecec; --picked: #9db0f2; --attn-bg: #fffaf2;
+  --warn-box-bg: #fff8e6; --warn-box-border: #f2d58a; --err-border: #f3c2c2; --backdrop: rgba(22, 24, 29, 0.35);
   --mono: 'JetBrains Mono', ui-monospace, monospace;
+  color-scheme: light;
 }
+/* GitHub dark palette */
+:root[data-theme='dark'] {
+  --bg: #0d1117; --surface: #161b22; --border: #30363d; --border-soft: #21262d; --border-strong: #484f58;
+  --text: #e6edf3; --text-2: #c9d1d9; --muted: #8b949e;
+  --accent: #4493f8; --accent-dark: #79c0ff; --accent-soft: #388bfd26;
+  --green: #3fb950; --green-bg: #2ea04326; --green-fg: #56d364;
+  --red: #f85149; --red-bg: #f8514926; --red-fg: #ff7b72;
+  --amber-bg: #d2992226; --amber-fg: #e3b341;
+  --blue-bg: #388bfd26; --grey-bg: #6e768166;
+  --surface-2: #1c2128; --surface-3: #1c2128; --text-nav: #8b949e; --input-border: #484f58; --line-no: #6e7681;
+  --add-bg: #2ea04333; --del-bg: #f8514933; --picked: #388bfd; --attn-bg: #d2992214;
+  --warn-box-bg: #d2992226; --warn-box-border: #9e6a03; --err-border: #f8514966; --backdrop: rgba(1, 4, 9, 0.7);
+  color-scheme: dark;
+}
+:root[data-theme='dark'] .tag.on { color: var(--bg); }
+:root[data-theme='dark'] .tag.colored { background: hsl(var(--h) 60% 20%); border-color: hsl(var(--h) 50% 35%); color: hsl(var(--h) 80% 78%); }
+:root[data-theme='dark'] .tag.colored.on { background: hsl(var(--h) 60% 38%); border-color: hsl(var(--h) 60% 48%); color: #fff; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 Inter, system-ui, sans-serif; }
 a { color: var(--accent); }
@@ -30,10 +51,10 @@ code, .mono { font-family: var(--mono); font-size: 12px; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 14px;
   border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text);
   font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; white-space: nowrap; }
-.btn:hover { background: #f7f8fb; color: var(--text); }
+.btn:hover { background: var(--surface-2); color: var(--text); }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 .btn.primary:hover { background: var(--accent-dark); color: #fff; }
-.btn.ghost { border-color: transparent; background: transparent; color: #4a505c; }
+.btn.ghost { border-color: transparent; background: transparent; color: var(--text-nav); }
 .btn:disabled { opacity: 0.5; cursor: default; }
 .btn.small { height: 30px; padding: 0 10px; font-size: 12px; }
 
@@ -54,11 +75,11 @@ button.tag { cursor: pointer; }
 .tag.colored { --h: 200; background: hsl(var(--h) 85% 94%); border-color: hsl(var(--h) 70% 78%); color: hsl(var(--h) 65% 28%); }
 .tag.colored.on { background: hsl(var(--h) 75% 46%); border-color: hsl(var(--h) 75% 40%); color: #fff; }
 
-input[type=text], input[type=number], textarea, select { font: inherit; border: 1px solid #d5d9e0; border-radius: 8px;
+input[type=text], input[type=number], textarea, select { font: inherit; border: 1px solid var(--input-border); border-radius: 8px;
   padding: 8px 10px; background: var(--surface); color: var(--text); width: 100%; }
 textarea { resize: vertical; min-height: 72px; line-height: 1.5; }
 label.field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--muted); }
 
-.error-box { padding: 12px 16px; border-radius: 10px; background: var(--red-bg); color: var(--red-fg); border: 1px solid #f3c2c2; }
+.error-box { padding: 12px 16px; border-radius: 10px; background: var(--red-bg); color: var(--red-fg); border: 1px solid var(--err-border); }
 .dot { width: 8px; height: 8px; border-radius: 4px; display: inline-block; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }

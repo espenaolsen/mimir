@@ -1,6 +1,7 @@
 import { Component, effect, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Api } from './api';
+import { Theme } from './theme';
 
 @Component({
   selector: 'app-root',
@@ -21,22 +22,29 @@ import { Api } from './api';
           </a>
           <a routerLink="/reviewed" routerLinkActive="active" class="nav">Reviewed</a>
           <a routerLink="/settings" routerLinkActive="active" class="nav">Settings</a>
+          <select class="theme" aria-label="Theme" [value]="theme.mode()" (change)="theme.set($any($event.target).value)">
+            <option value="system">System</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
         </nav>
       </div>
     </header>
     <router-outlet />
   `,
   styles: `
-    .top { background: #fff; border-bottom: 1px solid var(--border); }
+    .top { background: var(--surface); border-bottom: 1px solid var(--border); }
     .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; color: var(--text); text-decoration: none; }
     .logo { width: 30px; height: 30px; border-radius: 8px; background: var(--text); display: flex; align-items: center; justify-content: center; }
-    .nav { padding: 8px 12px; border-radius: 6px; color: #4a505c; text-decoration: none; display: inline-flex; gap: 8px; align-items: center; }
+    .nav { padding: 8px 12px; border-radius: 6px; color: var(--text-nav); text-decoration: none; display: inline-flex; gap: 8px; align-items: center; }
     .nav.active { background: var(--accent-soft); color: var(--accent-dark); font-weight: 600; }
+    .theme { width: auto; padding: 4px 8px; margin-left: 8px; font-size: 13px; }
     .count { background: var(--red); color: #fff; border-radius: 999px; min-width: 20px; height: 20px; padding: 0 6px; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
   `,
 })
 export class App {
   protected readonly api = inject(Api);
+  protected readonly theme = inject(Theme);
 
   constructor() {
     // "(2) Mímir" in the tab title, so finished reviews show even in a background tab.

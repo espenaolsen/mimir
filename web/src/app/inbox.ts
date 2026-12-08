@@ -69,7 +69,7 @@ interface Row {
 
       @if (error()) { <div class="error-box" style="margin-bottom: 16px">{{ error() }}</div> }
       @if (api.jiraProjects()?.length === 0) {
-        <div class="card pad spread" style="margin-bottom: 16px; border-color: #f2d58a; background: #fff8e6">
+        <div class="card pad spread" style="margin-bottom: 16px; border-color: var(--warn-box-border); background: var(--warn-box-bg)">
           <span>Choose your Jira project (for example <span class="mono">TKFLYT</span>) so reviews can pull in the ticket.</span>
           <a class="btn" routerLink="/settings">Choose Jira project</a>
         </div>
@@ -148,11 +148,11 @@ interface Row {
   `,
   styles: `
     dialog { border: 1px solid var(--border); border-radius: 12px; padding: 20px 22px; width: min(520px, calc(100vw - 32px)); }
-    dialog::backdrop { background: rgba(22, 24, 29, 0.35); }
+    dialog::backdrop { background: var(--backdrop); }
     table { width: 100%; border-collapse: collapse; min-width: 980px; }
     th { text-align: left; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); padding: 12px 14px; border-bottom: 1px solid var(--border); }
     td { padding: 14px; border-bottom: 1px solid var(--border-soft); vertical-align: middle; }
-    tr.attention { background: #fffaf2; }
+    tr.attention { background: var(--attn-bg); }
     .title { display: flex; gap: 8px; align-items: center; font-weight: 600; font-size: 15px; }
     .title a { color: var(--text); text-decoration: none; }
     .title a:hover { text-decoration: underline; }
