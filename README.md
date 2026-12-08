@@ -91,7 +91,7 @@ web/               Angular: inbox, review (findings + Jira), publish
 - **Line numbers:** the diff sent to Copilot has new-file line numbers, and every finding is checked against
   the diff. Findings GitHub can't place on a line go into the review summary under "Other notes".
 - **Publishing:** one GitHub review with all the inline comments, posted in a single call.
-  Each comment is prefixed with its tags, e.g. `**[bug] [tests]**`.
+  Each comment ends with colour-coded [shields.io](https://shields.io) badges for its tags (same tag, same colour).
 - **Security:** listens on 127.0.0.1 only, rejects other Host headers (DNS rebinding), and every write must
   carry the app's own Origin, so other websites can't publish reviews through it.
 

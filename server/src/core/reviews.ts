@@ -277,12 +277,15 @@ export class ReviewService {
       const state = r.findingState[f.id] ?? {};
       const tags = state.tags ?? f.tags;
       if (tags.length === 0) throw new HttpError(400, `Finding "${f.title}" has no tags`);
-      const text = `${tagPrefix(tags)} ${state.comment ?? f.suggestedComment}`;
+      const text = withTags(state.comment ?? f.suggestedComment, tags);
       if (f.inline && f.path && f.line) inline.push({ path: f.path, line: f.line, body: text });
-      else general.push(f.path ? `- \`${f.path}${f.line ? `:${f.line}` : ''}\` ${text}` : `- ${text}`);
+      else {
+        const item = text.replace(/\n/g, '\n  ');
+        general.push(f.path ? `- \`${f.path}${f.line ? `:${f.line}` : ''}\` ${item}` : `- ${item}`);
+      }
     }
     for (const c of r.ownComments) {
-      if (include.has(c.id)) inline.push({ path: c.path, line: c.line, body: `${tagPrefix(c.tags)} ${c.body}` });
+      if (include.has(c.id)) inline.push({ path: c.path, line: c.line, body: withTags(c.body, c.tags) });
     }
 
     const body = [req.body.trim(), general.length ? `**Other notes**\n${general.join('\n')}` : '']
@@ -478,8 +481,31 @@ export function buildChunks(raw: RawAnalysis['chunks'], hunks: Hunk[], skipped: 
   return chunks;
 }
 
-function tagPrefix(tags: string[]): string {
-  return `**${tags.map((t) => `[${t}]`).join(' ')}**`;
+const TAG_COLOURS: Record<string, string> = {
+  security: 'critical',
+  bug: 'red',
+  performance: 'orange',
+  ux: 'blueviolet',
+  tests: 'green',
+  readability: 'blue',
+  docs: 'lightgrey',
+  scope: 'yellow',
+  'description-mismatch': 'yellowgreen',
+};
+const FALLBACK_COLOURS = ['teal', 'ff69b4', '8a2be2', '2f4f4f', 'a0522d', 'dc143c'];
+
+/** shields.io badge for a tag; same tag always gets the same colour. */
+function tagBadge(tag: string): string {
+  let hash = 0;
+  for (const ch of tag) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  const colour = TAG_COLOURS[tag] ?? FALLBACK_COLOURS[hash % FALLBACK_COLOURS.length];
+  const label = tag.replace(/-/g, '--').replace(/_/g, '__').replace(/ /g, '_');
+  return `![${tag}](https://img.shields.io/badge/${encodeURIComponent(label)}-${colour}?style=flat-square)`;
+}
+
+/** Appends the tag badges as a footer on the comment. */
+function withTags(body: string, tags: string[]): string {
+  return `${body.trimEnd()}\n\n${tags.map(tagBadge).join(' ')}`;
 }
 
 export function summarise(r: ReviewRecord): ReviewSummary {
