@@ -46,26 +46,34 @@ export async function listMyPrs(
   const hidden = found.size - visible.length;
 
   // The search API has no size/head info, so fetch each PR (a handful, in parallel).
-  const prs = await Promise.all(
-    visible.map(async ({ ref, reasons, body }) => {
-      const { data: pr } = await octokit.rest.pulls.get({ owner: ref.owner, repo: ref.repo, pull_number: ref.number });
-      return {
-        ...ref,
-        title: pr.title,
-        author: pr.user?.login ?? 'unknown',
-        url: pr.html_url,
-        draft: pr.draft ?? false,
-        updatedAt: pr.updated_at,
-        headSha: pr.head.sha,
-        additions: pr.additions,
-        deletions: pr.deletions,
-        changedFiles: pr.changed_files,
-        jiraKey: findJiraKey([body, pr.title, pr.head.ref]),
-        reasons: [...reasons],
-      } satisfies InboxPr;
-    }),
-  );
+  const prs = (
+    await Promise.all(
+      visible.map(async ({ ref, reasons, body }) => {
+        const { data: pr } = await octokit.rest.pulls.get({ owner: ref.owner, repo: ref.repo, pull_number: ref.number });
+        if (isRenovate(pr.head.ref, pr.user?.login)) return null;
+        return {
+          ...ref,
+          title: pr.title,
+          author: pr.user?.login ?? 'unknown',
+          url: pr.html_url,
+          draft: pr.draft ?? false,
+          updatedAt: pr.updated_at,
+          headSha: pr.head.sha,
+          additions: pr.additions,
+          deletions: pr.deletions,
+          changedFiles: pr.changed_files,
+          jiraKey: findJiraKey([body, pr.title, pr.head.ref]),
+          reasons: [...reasons],
+        } satisfies InboxPr;
+      }),
+    )
+  ).filter((p) => p !== null);
   return { prs: prs.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)), hidden };
+}
+
+/** Renovate PRs (branch renovate/*, or authored by the bot) are never worth reviewing here. */
+function isRenovate(headRef: string, author?: string): boolean {
+  return headRef.startsWith('renovate/') || author?.toLowerCase().startsWith('renovate') === true;
 }
 
 /** PRs (open, closed and merged) where you have submitted a review, most recently updated first. */
@@ -90,7 +98,7 @@ export async function listReviewedPrs(isHidden: (repo: string) => boolean): Prom
         updatedAt: item.updated_at,
       };
     })
-    .filter((p) => !isHidden(p.repo));
+    .filter((p) => !isHidden(p.repo) && !isRenovate('', p.author));
 }
 
 export async function getPrDetails(ref: PrRef): Promise<PrDetails> {
