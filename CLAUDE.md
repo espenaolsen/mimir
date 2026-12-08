@@ -51,7 +51,7 @@ pnpm workspace, TypeScript everywhere.
 - A pass can "succeed" with an almost empty result (small models). `incompleteReason` in `reviews.ts` flags that
   (`ReviewRecord.incomplete`, `ReviewSummary.incomplete`): banner on the review page, "Incomplete" in the inbox and
   Reviewed lists, counted under "Needs attention". In demo mode PR #409 simulates it.
-- Every comment needs at least one tag; published comments are prefixed like `**[bug] [tests]**`.
+- Every comment needs at least one tag; published comments end with colour-coded shields.io badges per tag (`withTags` in `reviews.ts`).
 - "Needs attention" = review completed (or failed) and not opened since. Shown in nav, tab title and notifications.
 - `hiddenSystems`: repo-name prefixes hidden from the inbox (`convey` hides `convey` and `convey-*`).
 - Windows: `execFile` without shell works for gh.exe/acli.exe; don't add `shell: true`.
