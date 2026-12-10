@@ -21,7 +21,7 @@ export interface InboxPr extends PrRef {
   deletions: number;
   changedFiles: number;
   jiraKey: string | null;
-  reasons: ('review-requested' | 'assigned')[];
+  reasons: ('review-requested' | 'assigned' | 'authored')[];
 }
 
 /** A PR you have reviewed before (from GitHub's reviewed-by search, or a locally published review). */

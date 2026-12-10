@@ -19,7 +19,7 @@ function parseRepoUrl(repositoryUrl: string): { owner: string; repo: string } {
   return { owner: parts[parts.length - 2], repo: parts[parts.length - 1] };
 }
 
-/** Open PRs where you are a requested reviewer or an assignee. */
+/** Open PRs where you are a requested reviewer, an assignee or the author. */
 export async function listMyPrs(
   findJiraKey: (texts: string[]) => string | null,
   isHidden: (repo: string) => boolean,
@@ -28,6 +28,7 @@ export async function listMyPrs(
   const queries = [
     { q: 'is:open is:pr archived:false review-requested:@me', reason: 'review-requested' as const },
     { q: 'is:open is:pr archived:false assignee:@me', reason: 'assigned' as const },
+    { q: 'is:open is:pr archived:false author:@me', reason: 'authored' as const },
   ];
   const found = new Map<string, { ref: PrRef; reasons: Set<InboxPr['reasons'][number]>; body: string }>();
   for (const { q, reason } of queries) {

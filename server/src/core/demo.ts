@@ -78,6 +78,7 @@ const PRS: InboxPr[] = [
   { owner: 'demo', repo: 'mmm-api', number: 388, title: 'Cache metering point lookups', author: 'jonas-h', url: 'https://github.com/demo/mmm-api/pull/388', draft: false, updatedAt: new Date(Date.now() - 5 * 3600e3).toISOString(), headSha: 'e4f5a6b', additions: 312, deletions: 88, changedFiles: 12, jiraKey: 'TKFLYT-512', reasons: ['review-requested', 'assigned'] },
   { owner: 'demo', repo: 'convey-gateway', number: 77, title: 'Update gateway routes', author: 'ola-b', url: 'https://github.com/demo/convey-gateway/pull/77', draft: false, updatedAt: new Date(Date.now() - 30 * 3600e3).toISOString(), headSha: 'f0e1d2c', additions: 20, deletions: 6, changedFiles: 2, jiraKey: null, reasons: ['review-requested'] },
   { owner: 'demo', repo: 'elhub-exchange', number: 409, title: 'Bump Azure.Identity to 1.14.0', author: 'dependabot', url: 'https://github.com/demo/elhub-exchange/pull/409', draft: false, updatedAt: new Date(Date.now() - 26 * 3600e3).toISOString(), headSha: 'c7d8e9f', additions: 4, deletions: 4, changedFiles: 1, jiraKey: null, reasons: ['assigned'] },
+  { owner: 'demo', repo: 'mmm-api', number: 401, title: 'Add health endpoint for metering lookups', author: 'me', url: 'https://github.com/demo/mmm-api/pull/401', draft: false, updatedAt: new Date(Date.now() - 8 * 3600e3).toISOString(), headSha: 'b1c2d3e', additions: 45, deletions: 3, changedFiles: 3, jiraKey: 'TKFLYT-520', reasons: ['authored'] },
 ];
 
 const REVIEWED: ReviewedPr[] = [

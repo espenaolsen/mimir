@@ -10,7 +10,7 @@ export interface PrRef { owner: string; repo: string; number: number; }
 export interface InboxPr extends PrRef {
   title: string; author: string; url: string; draft: boolean; updatedAt: string; headSha: string;
   additions: number; deletions: number; changedFiles: number; jiraKey: string | null;
-  reasons: ('review-requested' | 'assigned')[];
+  reasons: ('review-requested' | 'assigned' | 'authored')[];
 }
 
 export interface ReviewedPr extends PrRef {
