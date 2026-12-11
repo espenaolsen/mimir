@@ -3,7 +3,7 @@ import { Injectable, computed, effect, signal } from '@angular/core';
 export type ThemeMode = 'system' | 'light' | 'dark';
 const KEY = 'mimir.theme';
 
-/** Light/dark theme (GitHub palettes). "system" follows the OS and updates live. */
+/** Light/dark theme (Elvia themes). "system" follows the OS and updates live. */
 @Injectable({ providedIn: 'root' })
 export class Theme {
   private readonly media = window.matchMedia('(prefers-color-scheme: dark)');
@@ -14,7 +14,7 @@ export class Theme {
 
   constructor() {
     this.media.addEventListener('change', (e) => this.systemDark.set(e.matches));
-    effect(() => document.documentElement.setAttribute('data-theme', this.resolved()));
+    effect(() => applyTheme(this.resolved()));
   }
 
   set(mode: ThemeMode) {
@@ -26,4 +26,12 @@ export class Theme {
 function readMode(): ThemeMode {
   const v = localStorage.getItem(KEY);
   return v === 'light' || v === 'dark' ? v : 'system';
+}
+
+
+function applyTheme(t: 'light' | 'dark') {
+  const el = document.documentElement;
+  el.setAttribute('data-theme', t);
+  el.classList.toggle('e-theme-dark', t === 'dark');
+  el.classList.toggle('e-theme-light', t === 'light');
 }

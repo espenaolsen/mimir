@@ -39,7 +39,7 @@ const KEY = /^[A-Z][A-Z0-9_]{1,19}$/;
               @for (p of available(); track p.key) { <option [value]="p.key">{{ p.name }}</option> }
             </datalist>
           </label>
-          <button class="btn primary" type="submit" [disabled]="!valid()">Add</button>
+          <button class="e-btn e-btn--primary" type="submit" [disabled]="!valid()"><span class="e-btn__title">Add</span></button>
         </form>
         @if (draft() && !valid()) {
           <span class="muted" style="font-size: 12px">A project key is letters, digits and _, starting with a letter.</span>
@@ -89,7 +89,7 @@ const KEY = /^[A-Z][A-Z0-9_]{1,19}$/;
             <input type="text" autocomplete="off" placeholder="Repo prefix, e.g. convey"
                    [value]="systemDraft()" (input)="systemDraft.set($any($event.target).value.toLowerCase())" />
           </label>
-          <button class="btn primary" type="submit" [disabled]="!systemDraft().trim()">Hide</button>
+          <button class="e-btn e-btn--primary" type="submit" [disabled]="!systemDraft().trim()"><span class="e-btn__title">Hide</span></button>
         </form>
         @if (systemStatus()) { <p style="margin: 0; font-size: 13px" class="muted">{{ systemStatus() }}</p> }
       </section>

@@ -57,8 +57,8 @@ const COLLAPSED_KINDS = new Set(['mechanical', 'docs', 'not-analysed']);
 
         <div class="main stack">
           <div class="row" style="justify-content: flex-end">
-            <button class="btn small" (click)="setAll(true)">Expand all</button>
-            <button class="btn small" (click)="setAll(false)">Collapse all</button>
+            <button class="e-btn e-btn--secondary e-btn--sm" (click)="setAll(true)"><span class="e-btn__title">Expand all</span></button>
+            <button class="e-btn e-btn--secondary e-btn--sm" (click)="setAll(false)"><span class="e-btn__title">Collapse all</span></button>
           </div>
           @for (c of chunks(); track c.id; let i = $index) {
             <section class="card chunk" [id]="'chunk-' + c.id">

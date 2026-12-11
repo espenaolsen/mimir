@@ -39,9 +39,9 @@ type Tab = 'findings' | 'changes' | 'flow' | 'jira';
               }
             </div>
             <div class="row">
-              <a class="btn" [href]="r.url" target="_blank" rel="noopener">Open on GitHub</a>
-              <button class="btn" (click)="rerun()" [disabled]="running()">Re-run review</button>
-              <a class="btn primary" [routerLink]="['publish']" [class.disabled]="!r.result">Review &amp; publish ({{ queuedCount() }})</a>
+              <a class="e-btn e-btn--secondary" [href]="r.url" target="_blank" rel="noopener"><span class="e-btn__title">Open on GitHub</span></a>
+              <button class="e-btn e-btn--secondary" (click)="rerun()" [disabled]="running()"><span class="e-btn__title">Re-run review</span></button>
+              <a class="e-btn e-btn--primary" [routerLink]="['publish']" [class.disabled]="!r.result"><span class="e-btn__title">Review &amp; publish ({{ queuedCount() }})</span></a>
             </div>
           </div>
 
@@ -52,7 +52,7 @@ type Tab = 'findings' | 'changes' | 'flow' | 'jira';
                   <strong>This review looks incomplete.</strong> The model may be too small for this PR. Try Re-run review with a stronger model.
                   <div style="margin-top: 4px; font-size: 12px">{{ r.incomplete }}</div>
                 </div>
-                <button class="btn" (click)="rerun()" [disabled]="running()">Re-run review</button>
+                <button class="e-btn e-btn--secondary" (click)="rerun()" [disabled]="running()"><span class="e-btn__title">Re-run review</span></button>
               </div>
             </div>
           }
@@ -113,9 +113,7 @@ type Tab = 'findings' | 'changes' | 'flow' | 'jira';
                                     (click)="toggleTag(f, tags, t)">{{ t }}</button>
                           }
                         }
-                        <button class="btn ghost small" (click)="editingTags.set(editingTags() === f.id ? null : f.id)">
-                          {{ editingTags() === f.id ? 'Done' : 'Edit tags' }}
-                        </button>
+                        <button class="e-btn e-btn--tertiary e-btn--sm" (click)="editingTags.set(editingTags() === f.id ? null : f.id)"><span class="e-btn__title">{{ editingTags() === f.id ? 'Done' : 'Edit tags' }}</span></button>
                         @if (tags.length === 0) { <span class="pill bad">Needs a tag</span> }
                       </div>
                       <span class="mono muted">
@@ -133,13 +131,13 @@ type Tab = 'findings' | 'changes' | 'flow' | 'jira';
                     </label>
                     <div class="row">
                       @if (st.queued) {
-                        <button class="btn" (click)="update(f, { queued: false })">Remove from review</button>
+                        <button class="e-btn e-btn--secondary" (click)="update(f, { queued: false })"><span class="e-btn__title">Remove from review</span></button>
                         <span class="pill ok">Queued for GitHub</span>
                       } @else {
-                        <button class="btn primary" (click)="update(f, { queued: true })">Add to review</button>
+                        <button class="e-btn e-btn--primary" (click)="update(f, { queued: true })"><span class="e-btn__title">Add to review</span></button>
                       }
-                      @if (f.path && f.line) { <button class="btn" (click)="showInDiff(f)">Show in diff</button> }
-                      <button class="btn ghost" (click)="update(f, { dismissed: !st.dismissed })">{{ st.dismissed ? 'Restore' : 'Dismiss' }}</button>
+                      @if (f.path && f.line) { <button class="e-btn e-btn--secondary" (click)="showInDiff(f)"><span class="e-btn__title">Show in diff</span></button> }
+                      <button class="e-btn e-btn--tertiary" (click)="update(f, { dismissed: !st.dismissed })"><span class="e-btn__title">{{ st.dismissed ? 'Restore' : 'Dismiss' }}</span></button>
                     </div>
                   </article>
                 } @empty {
@@ -177,18 +175,18 @@ type Tab = 'findings' | 'changes' | 'flow' | 'jira';
                     <label class="field">Comment
                       <textarea [value]="draftBody()" (input)="draftBody.set($any($event.target).value)"></textarea>
                     </label>
-                    <button class="btn primary" (click)="addComment()" [disabled]="!draftBody().trim() || !draftLine() || draftTags().length === 0">Add comment</button>
+                    <button class="e-btn e-btn--primary" (click)="addComment()" [disabled]="!draftBody().trim() || !draftLine() || draftTags().length === 0"><span class="e-btn__title">Add comment</span></button>
                   </div>
                   @for (c of r.ownComments; track c.id) {
                     <div class="own">
                       <div class="spread"><span class="mono muted">{{ c.path }}:{{ c.line }}</span>
                         <span class="row">
                           @if (editingComment() === c.id) {
-                            <button class="btn primary small" (click)="saveOwn(c.id)" [disabled]="!editBody().trim() || editTags().length === 0">Save</button>
-                            <button class="btn ghost small" (click)="editingComment.set(null)">Cancel</button>
+                            <button class="e-btn e-btn--primary e-btn--sm" (click)="saveOwn(c.id)" [disabled]="!editBody().trim() || editTags().length === 0"><span class="e-btn__title">Save</span></button>
+                            <button class="e-btn e-btn--tertiary e-btn--sm" (click)="editingComment.set(null)"><span class="e-btn__title">Cancel</span></button>
                           } @else {
-                            <button class="btn ghost small" (click)="editOwn(c)">Edit</button>
-                            <button class="btn ghost small" (click)="removeComment(c.id)">Remove</button>
+                            <button class="e-btn e-btn--tertiary e-btn--sm" (click)="editOwn(c)"><span class="e-btn__title">Edit</span></button>
+                            <button class="e-btn e-btn--tertiary e-btn--sm" (click)="removeComment(c.id)"><span class="e-btn__title">Remove</span></button>
                           }
                         </span></div>
                       @if (editingComment() === c.id) {

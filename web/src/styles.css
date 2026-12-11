@@ -1,35 +1,26 @@
-/* Elvia design system tokens (https://design.elvia.io) */
+@import '@elvia/elvis/css/elvis.min.css';
+
+/* App aliases onto Elvia purpose tokens; dark theme comes from the e-theme-dark class on <html>. */
 :root {
-  --bg: #fafafa; --surface: #fff; --border: #e9e9e9; --border-soft: #f4f4f4; --border-strong: #bdbdbd;
-  --text: #000; --text-2: #3b3b3b; --muted: #676767;
-  --brand: #29d305; --brand-fg: #000; --brand-hover: #21ac04;
-  --accent: #006ddb; --accent-dark: #00509f; --accent-soft: #ebf3fc;
-  --green: #21ac04; --green-bg: #eefbeb; --green-fg: #145f02;
-  --red: #ee0701; --red-bg: #feebeb; --red-fg: #b90202;
-  --amber-bg: #fff7eb; --amber-fg: #8a4500;
-  --blue-bg: #ebf3fc; --grey-bg: #f4f4f4;
-  --surface-2: #fafafa; --surface-3: #fafafa; --text-nav: #515151; --input-border: #7c7c7c; --line-no: #676767;
-  --add-bg: #eefbeb; --del-bg: #feebeb; --picked: #29d305; --attn-bg: #fff7eb;
-  --warn-box-bg: #fff7eb; --warn-box-border: #eeb985; --err-border: #dd8686; --backdrop: rgba(0, 0, 0, 0.4);
-  --header-bg: #000; --header-fg: #fff; --header-nav: #d3d3d3; --header-active-bg: #262626;
+  --bg: var(--e-color-background-2); --surface: var(--e-color-background-element-4);
+  --border: var(--e-color-border-2); --border-soft: var(--e-color-border-4); --border-strong: var(--e-color-border-3);
+  --text: var(--e-color-text-1); --text-2: var(--e-color-text-2); --muted: var(--e-color-text-2);
+  --accent: var(--e-color-data-3); --accent-dark: var(--e-color-data-3); --accent-soft: var(--e-color-data-3-10);
+  --brand: var(--e-color-signal-positive);
+  --green: var(--e-color-data-1); --green-bg: var(--e-color-data-1-10); --green-fg: var(--e-color-text-1);
+  --red: var(--e-color-signal-danger); --red-bg: var(--e-color-data-6-10); --red-fg: var(--e-color-text-1);
+  --amber-bg: var(--e-color-data-5-10); --amber-fg: var(--e-color-text-1);
+  --blue-bg: var(--e-color-data-3-10); --grey-bg: var(--e-color-background-hover-2);
+  --surface-2: var(--e-color-background-2); --surface-3: var(--e-color-background-2); --text-nav: var(--e-color-text-2);
+  --input-border: var(--e-color-border-6); --line-no: var(--e-color-text-2);
+  --add-bg: var(--e-color-data-1-10); --del-bg: var(--e-color-data-6-10); --picked: var(--e-color-signal-positive);
+  --attn-bg: var(--e-color-data-5-10);
+  --warn-box-bg: var(--e-color-data-5-10); --warn-box-border: var(--e-color-data-5-50); --err-border: var(--e-color-data-6-50);
+  --backdrop: rgba(0, 0, 0, 0.4);
+  --header-bg: #000; --header-fg: #fff; --header-nav: var(--e-light-theme-grey-20); --header-active-bg: var(--e-light-theme-grey);
   --mono: 'JetBrains Mono', ui-monospace, monospace;
-  color-scheme: light;
 }
-:root[data-theme='dark'] {
-  --bg: #171717; --surface: #1f1f1f; --border: #333; --border-soft: #2b2b2b; --border-strong: #5e5e5e;
-  --text: #ededed; --text-2: #dfdfdf; --muted: #a1a1a1;
-  --brand: #35bb18; --brand-fg: #171717; --brand-hover: #2d9f15;
-  --accent: #5ea5f0; --accent-dark: #85b9ee; --accent-soft: #404850;
-  --green: #35bb18; --green-bg: #444f41; --green-fg: #94d787;
-  --red: #e5534b; --red-bg: #504242; --red-fg: #dd8686;
-  --amber-bg: #534c41; --amber-fg: #eeb985;
-  --blue-bg: #404850; --grey-bg: #333;
-  --surface-2: #262626; --surface-3: #262626; --text-nav: #a1a1a1; --input-border: #5e5e5e; --line-no: #a1a1a1;
-  --add-bg: #2a3a26; --del-bg: #4a2f2f; --picked: #35bb18; --attn-bg: #534c4122;
-  --warn-box-bg: #534c41; --warn-box-border: #85572c; --err-border: #722e2e; --backdrop: rgba(0, 0, 0, 0.7);
-  --header-bg: #000; --header-fg: #ededed; --header-nav: #a1a1a1; --header-active-bg: #262626;
-  color-scheme: dark;
-}
+:root[data-theme='dark'] { --backdrop: rgba(0, 0, 0, 0.7); }
 :root[data-theme='dark'] .tag.on { color: var(--bg); }
 :root[data-theme='dark'] .tag.colored { background: hsl(var(--h) 60% 20%); border-color: hsl(var(--h) 50% 35%); color: hsl(var(--h) 80% 78%); }
 :root[data-theme='dark'] .tag.colored.on { background: hsl(var(--h) 60% 38%); border-color: hsl(var(--h) 60% 48%); color: #fff; }
@@ -52,15 +43,6 @@ code, .mono { font-family: var(--mono); font-size: 12px; }
 .layout > .main { flex: 999 1 640px; min-width: 0; }
 .layout > .side { flex: 1 1 320px; min-width: 0; }
 
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 14px;
-  border-radius: 999px; border: 1px solid var(--text); background: var(--surface); color: var(--text);
-  font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; white-space: nowrap; }
-.btn:hover { background: var(--grey-bg); color: var(--text); border-color: var(--text); }
-.btn.primary { background: var(--brand); border-color: var(--brand); color: var(--brand-fg); }
-.btn.primary:hover { background: var(--brand-hover); border-color: var(--brand-hover); color: var(--brand-fg); }
-.btn.ghost { border-color: transparent; background: transparent; color: var(--text-nav); }
-.btn:disabled { opacity: 0.5; cursor: default; }
-.btn.small { height: 30px; padding: 0 10px; font-size: 12px; }
 
 .pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; }
 .sev-high { background: var(--red-bg); color: var(--red-fg); }

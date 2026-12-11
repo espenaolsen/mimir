@@ -27,7 +27,7 @@ interface Item {
           <h1 style="font-size: 26px; margin-bottom: 6px">Review &amp; publish to GitHub</h1>
           <p class="muted" style="margin: 0">Only ticked comments are posted. Nothing is sent until you press Publish.</p>
         </div>
-        <a class="btn" [routerLink]="['..']">Back to review</a>
+        <a class="e-btn e-btn--secondary" [routerLink]="['..']"><span class="e-btn__title">Back to review</span></a>
       </div>
 
       @if (error()) { <div class="error-box" style="margin-bottom: 16px">{{ error() }}</div> }
@@ -79,9 +79,7 @@ interface Item {
                 <li>{{ included().length - summaryOnly().length }} inline comments</li>
                 <li>Posted as you on {{ owner() }}/{{ repo() }} #{{ number() }}</li>
               </ul>
-              <button class="btn primary" style="width: 100%; height: 44px" (click)="publish()" [disabled]="publishing() || !canPublish()">
-                {{ publishing() ? 'Publishing…' : 'Publish review to GitHub' }}
-              </button>
+              <button class="e-btn e-btn--primary e-btn--lg e-w-100" (click)="publish()" [disabled]="publishing() || !canPublish()"><span class="e-btn__title">{{ publishing() ? 'Publishing…' : 'Publish review to GitHub' }}</span></button>
               @if (untagged()) { <p class="muted" style="font-size: 12px; margin: 8px 0 0">Every comment needs at least one tag. Add tags on the review page.</p> }
             </section>
             <section class="card pad">
