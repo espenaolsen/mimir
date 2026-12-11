@@ -28,7 +28,7 @@ function configure(mermaid: Mermaid, theme: 'light' | 'dark') {
     theme: theme === 'dark' ? 'dark' : 'neutral',
     htmlLabels: false, // plain SVG text, so no foreignObject
     flowchart: { htmlLabels: false, wrappingWidth: 400 },
-    fontFamily: 'Inter, system-ui, sans-serif',
+    fontFamily: "'Red Hat Text', system-ui, sans-serif",
   });
 }
 

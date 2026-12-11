@@ -114,7 +114,7 @@ interface Row {
                   @if (r.pr.jiraKey) { <span class="pill" style="background: var(--accent-soft); color: var(--accent-dark)"><span class="mono">{{ r.pr.jiraKey }}</span></span> }
                   @else { <span class="muted">—</span> }
                 </td>
-                <td class="mono"><span style="color: var(--green)">+{{ r.pr.additions }}</span> <span style="color: var(--red)">−{{ r.pr.deletions }}</span><div class="muted" style="font-family: Inter">{{ r.pr.changedFiles }} files</div></td>
+                <td class="mono"><span style="color: var(--green)">+{{ r.pr.additions }}</span> <span style="color: var(--red)">−{{ r.pr.deletions }}</span><div class="muted" style="font-family: inherit">{{ r.pr.changedFiles }} files</div></td>
                 <td class="muted">{{ ago(r.pr.updatedAt) }}</td>
                 <td>
                   <span class="pill {{ r.cls }}">

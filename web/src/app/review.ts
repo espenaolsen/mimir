@@ -252,7 +252,7 @@ type Tab = 'findings' | 'changes' | 'flow' | 'jira';
     .banner { margin-top: 18px; padding: 12px 16px; border-radius: 10px; font-size: 13px; line-height: 1.5; }
     .tabs { display: flex; gap: 4px; margin-top: 16px; }
     .tabs button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 12px 14px; font: inherit; color: var(--text-nav); cursor: pointer; }
-    .tabs button.on { border-bottom-color: var(--accent); color: var(--text); font-weight: 700; }
+    .tabs button.on { border-bottom-color: var(--brand); color: var(--text); font-weight: 700; }
     .badge { margin-left: 4px; padding: 1px 7px; border-radius: 999px; background: var(--grey-bg); font-size: 12px; font-weight: 600; }
     .finding.queued { border-color: var(--picked); }
     .finding.dismissed { opacity: 0.55; }
