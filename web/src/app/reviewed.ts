@@ -14,7 +14,7 @@ type StateFilter = 'all' | 'open' | 'merged' | 'closed';
           <h1 style="font-size: 26px; margin-bottom: 6px">Reviewed</h1>
           <p class="muted" style="margin: 0">Pull requests you have reviewed before, including merged and closed ones.</p>
         </div>
-        <button class="btn" (click)="load()" [disabled]="loading()">{{ loading() ? 'Loading…' : 'Refresh' }}</button>
+        <button class="e-btn e-btn--secondary" (click)="load()" [disabled]="loading()"><span class="e-btn__title">{{ loading() ? 'Loading…' : 'Refresh' }}</span></button>
       </div>
 
       @if (error()) { <div class="error-box" style="margin-bottom: 16px">{{ error() }}</div> }
@@ -55,8 +55,8 @@ type StateFilter = 'all' | 'open' | 'merged' | 'closed';
                   } @else { <span class="muted">—</span> }
                 </td>
                 <td style="text-align: right">
-                  @if (p.review) { <a class="btn" [routerLink]="['/pr', p.pr.owner, p.pr.repo, p.pr.number]">Open</a> }
-                  <a class="btn ghost" [href]="p.pr.url" target="_blank" rel="noopener">GitHub</a>
+                  @if (p.review) { <a class="e-btn e-btn--secondary" [routerLink]="['/pr', p.pr.owner, p.pr.repo, p.pr.number]"><span class="e-btn__title">Open</span></a> }
+                  <a class="e-btn e-btn--tertiary" [href]="p.pr.url" target="_blank" rel="noopener"><span class="e-btn__title">GitHub</span></a>
                 </td>
               </tr>
             } @empty {

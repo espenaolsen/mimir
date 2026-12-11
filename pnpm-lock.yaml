@@ -59,6 +59,9 @@ importers:
       '@angular/router':
         specifier: ^22.3.0
         version: 22.3.2(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@angular/platform-browser@22.3.2(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2)))(rxjs@7.8.2)
+      '@elvia/elvis':
+        specifier: ^21.5.3
+        version: 21.5.3
       mermaid:
         specifier: ^12.4.1
         version: 12.4.1
@@ -310,6 +313,18 @@ packages:
 
   '@chevrotain/utils@13.2.0':
     resolution: {integrity: sha512-SzKYY68rseOrb9KILVzPsl6SjkQtdWw01SRGB5aCVI5kFcHltQsOYV3JB0Ffst72DgkvHCyDQ0NLwxtmCCf97Q==}
+
+  '@elvia/elvis-assets-icons@3.16.0':
+    resolution: {integrity: sha512-WT8Ds/EZoecnQte8OaQlFopDIoykSewoJT9Ra0o4E3smaPPHixBhUtQoYcAysX3E2T+z+/ZW9YBrBtqAncUrLw==}
+
+  '@elvia/elvis-colors@4.4.2':
+    resolution: {integrity: sha512-kPjdM2Sesm/Ej6Lf3Dnfby74TxadLL6h+GBnli+BVPV6cvW9rPvH79U8bpmjV9B0QPQdJHOijakLzZUDoZOyUw==}
+
+  '@elvia/elvis-typography@3.1.1':
+    resolution: {integrity: sha512-G080KUsHA11c4dmi5fqsjXQ1FPQveYm4d6aeEpyzG4kIMKkA6fuFYzItvujjH9/SoGvmEWXCz6mOoaVqN9OEGw==}
+
+  '@elvia/elvis@21.5.3':
+    resolution: {integrity: sha512-DPgc/i+5ZX+Rjw/CaJ1ISx8sp1nkVJMEJR37FDxWq0mmQi9b1EJAgT734AsX4g1qxJOfFXObIJNiQ2hdRKTh1A==}
 
   '@emnapi/core@2.0.0-alpha.6':
     resolution: {integrity: sha512-MNVvMV7WtEJMgqaWJMvCyupK7Oi8sZctUIgPRZTsiS3cVvefk8DXPflOU3MSBddtj/rrYHygpYgpHDgwXnI3+w==}
@@ -3088,6 +3103,20 @@ snapshots:
   '@chevrotain/types@13.2.0': {}
 
   '@chevrotain/utils@13.2.0': {}
+
+  '@elvia/elvis-assets-icons@3.16.0':
+    dependencies:
+      '@elvia/elvis-colors': 4.4.2
+
+  '@elvia/elvis-colors@4.4.2': {}
+
+  '@elvia/elvis-typography@3.1.1': {}
+
+  '@elvia/elvis@21.5.3':
+    dependencies:
+      '@elvia/elvis-assets-icons': 3.16.0
+      '@elvia/elvis-colors': 4.4.2
+      '@elvia/elvis-typography': 3.1.1
 
   '@emnapi/core@2.0.0-alpha.6':
     dependencies:

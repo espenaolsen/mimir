@@ -1,36 +1,31 @@
+@import '@elvia/elvis/css/elvis.min.css';
+
+/* App aliases onto Elvia purpose tokens; dark theme comes from the e-theme-dark class on <html>. */
 :root {
-  --bg: #f4f5f8; --surface: #fff; --border: #e3e6eb; --border-soft: #eef0f3; --border-strong: #c9ced8;
-  --text: #16181d; --text-2: #3a3f4a; --muted: #5b616e;
-  --accent: #3550d8; --accent-dark: #2238a8; --accent-soft: #eef1fd;
-  --green: #1a7f37; --green-bg: #e3f4e8; --green-fg: #16692e;
-  --red: #cf222e; --red-bg: #fde8e8; --red-fg: #a4161a;
-  --amber-bg: #fff1d6; --amber-fg: #7a4a00;
-  --blue-bg: #e8eefd; --grey-bg: #f0f1f4;
-  --surface-2: #f7f8fb; --surface-3: #fbfbfc; --text-nav: #4a505c; --input-border: #d5d9e0; --line-no: #6b7180;
-  --add-bg: #e6f6ea; --del-bg: #fdecec; --picked: #9db0f2; --attn-bg: #fffaf2;
-  --warn-box-bg: #fff8e6; --warn-box-border: #f2d58a; --err-border: #f3c2c2; --backdrop: rgba(22, 24, 29, 0.35);
+  --bg: var(--e-color-background-2); --surface: var(--e-color-background-element-4);
+  --border: var(--e-color-border-2); --border-soft: var(--e-color-border-4); --border-strong: var(--e-color-border-3);
+  --text: var(--e-color-text-1); --text-2: var(--e-color-text-2); --muted: var(--e-color-text-2);
+  --accent: var(--e-color-data-3); --accent-dark: var(--e-color-data-3); --accent-soft: var(--e-color-data-3-10);
+  --brand: var(--e-color-signal-positive);
+  --green: var(--e-color-data-1); --green-bg: var(--e-color-data-1-10); --green-fg: var(--e-color-text-1);
+  --red: var(--e-color-signal-danger); --red-bg: var(--e-color-data-6-10); --red-fg: var(--e-color-text-1);
+  --amber-bg: var(--e-color-data-5-10); --amber-fg: var(--e-color-text-1);
+  --blue-bg: var(--e-color-data-3-10); --grey-bg: var(--e-color-background-hover-2);
+  --surface-2: var(--e-color-background-2); --surface-3: var(--e-color-background-2); --text-nav: var(--e-color-text-2);
+  --input-border: var(--e-color-border-6); --line-no: var(--e-color-text-2);
+  --add-bg: var(--e-color-data-1-10); --del-bg: var(--e-color-data-6-10); --picked: var(--e-color-signal-positive);
+  --attn-bg: var(--e-color-data-5-10);
+  --warn-box-bg: var(--e-color-data-5-10); --warn-box-border: var(--e-color-data-5-50); --err-border: var(--e-color-data-6-50);
+  --backdrop: rgba(0, 0, 0, 0.4);
+  --header-bg: #000; --header-fg: #fff; --header-nav: var(--e-light-theme-grey-20); --header-active-bg: var(--e-light-theme-grey);
   --mono: 'JetBrains Mono', ui-monospace, monospace;
-  color-scheme: light;
 }
-/* GitHub dark palette */
-:root[data-theme='dark'] {
-  --bg: #0d1117; --surface: #161b22; --border: #30363d; --border-soft: #21262d; --border-strong: #484f58;
-  --text: #e6edf3; --text-2: #c9d1d9; --muted: #8b949e;
-  --accent: #4493f8; --accent-dark: #79c0ff; --accent-soft: #388bfd26;
-  --green: #3fb950; --green-bg: #2ea04326; --green-fg: #56d364;
-  --red: #f85149; --red-bg: #f8514926; --red-fg: #ff7b72;
-  --amber-bg: #d2992226; --amber-fg: #e3b341;
-  --blue-bg: #388bfd26; --grey-bg: #6e768166;
-  --surface-2: #1c2128; --surface-3: #1c2128; --text-nav: #8b949e; --input-border: #484f58; --line-no: #6e7681;
-  --add-bg: #2ea04333; --del-bg: #f8514933; --picked: #388bfd; --attn-bg: #d2992214;
-  --warn-box-bg: #d2992226; --warn-box-border: #9e6a03; --err-border: #f8514966; --backdrop: rgba(1, 4, 9, 0.7);
-  color-scheme: dark;
-}
+:root[data-theme='dark'] { --backdrop: rgba(0, 0, 0, 0.7); }
 :root[data-theme='dark'] .tag.on { color: var(--bg); }
 :root[data-theme='dark'] .tag.colored { background: hsl(var(--h) 60% 20%); border-color: hsl(var(--h) 50% 35%); color: hsl(var(--h) 80% 78%); }
 :root[data-theme='dark'] .tag.colored.on { background: hsl(var(--h) 60% 38%); border-color: hsl(var(--h) 60% 48%); color: #fff; }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 Inter, system-ui, sans-serif; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 'Red Hat Text', system-ui, sans-serif; }
 a { color: var(--accent); }
 a:hover { color: var(--accent-dark); }
 h1, h2, h3 { margin: 0; letter-spacing: -0.01em; }
@@ -48,15 +43,6 @@ code, .mono { font-family: var(--mono); font-size: 12px; }
 .layout > .main { flex: 999 1 640px; min-width: 0; }
 .layout > .side { flex: 1 1 320px; min-width: 0; }
 
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 14px;
-  border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text);
-  font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; white-space: nowrap; }
-.btn:hover { background: var(--surface-2); color: var(--text); }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-.btn.primary:hover { background: var(--accent-dark); color: #fff; }
-.btn.ghost { border-color: transparent; background: transparent; color: var(--text-nav); }
-.btn:disabled { opacity: 0.5; cursor: default; }
-.btn.small { height: 30px; padding: 0 10px; font-size: 12px; }
 
 .pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; }
 .sev-high { background: var(--red-bg); color: var(--red-fg); }

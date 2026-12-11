@@ -57,8 +57,8 @@ const COLLAPSED_KINDS = new Set(['mechanical', 'docs', 'not-analysed']);
 
         <div class="main stack">
           <div class="row" style="justify-content: flex-end">
-            <button class="btn small" (click)="setAll(true)">Expand all</button>
-            <button class="btn small" (click)="setAll(false)">Collapse all</button>
+            <button class="e-btn e-btn--secondary e-btn--sm" (click)="setAll(true)"><span class="e-btn__title">Expand all</span></button>
+            <button class="e-btn e-btn--secondary e-btn--sm" (click)="setAll(false)"><span class="e-btn__title">Collapse all</span></button>
           </div>
           @for (c of chunks(); track c.id; let i = $index) {
             <section class="card chunk" [id]="'chunk-' + c.id">
@@ -139,7 +139,7 @@ const COLLAPSED_KINDS = new Set(['mechanical', 'docs', 'not-analysed']);
     .ln { text-align: right; padding-right: 8px; color: var(--line-no); user-select: none; }
     .mark { text-align: center; font-weight: 600; user-select: none; }
     .text { white-space: pre; }
-    .note { margin: 6px 18px 10px 120px; display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--err-border); border-radius: 8px; background: var(--surface); font-family: Inter, system-ui, sans-serif; font-size: 13px; line-height: 1.5; }
+    .note { margin: 6px 18px 10px 120px; display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--err-border); border-radius: 8px; background: var(--surface); font-family: 'Red Hat Text', system-ui, sans-serif; font-size: 13px; line-height: 1.5; }
     .note.focused { outline: 2px solid var(--accent); outline-offset: 2px; }
   `,
 })

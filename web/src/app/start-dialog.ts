@@ -41,10 +41,8 @@ import { Api, ModelChoice, StartTarget } from './api';
 
         <p class="muted" style="font-size: 12px; margin: 0">Your choice is remembered for next time.</p>
         <div class="row" style="justify-content: flex-end">
-          <button type="button" class="btn" (click)="dlg.close()">Cancel</button>
-          <button type="submit" class="btn primary" [disabled]="busy() || loading()">
-            {{ busy() ? 'Starting…' : 'Start' }}
-          </button>
+          <button type="button" class="e-btn e-btn--secondary" (click)="dlg.close()"><span class="e-btn__title">Cancel</span></button>
+          <button type="submit" class="e-btn e-btn--primary" [disabled]="busy() || loading()"><span class="e-btn__title">{{ busy() ? 'Starting…' : 'Start' }}</span></button>
         </div>
       </form>
     </dialog>

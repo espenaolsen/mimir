@@ -11,7 +11,7 @@ import { Theme } from './theme';
       <div class="wrap spread" style="height: 60px">
         <a routerLink="/" class="brand">
           <span class="logo" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M6 8.5v7"/><path d="M18 15.5V9a3 3 0 0 0-3-3h-4"/><path d="M13 3.5 10.5 6 13 8.5"/></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M6 8.5v7"/><path d="M18 15.5V9a3 3 0 0 0-3-3h-4"/><path d="M13 3.5 10.5 6 13 8.5"/></svg>
           </span>
           Mímir
         </a>
@@ -33,11 +33,12 @@ import { Theme } from './theme';
     <router-outlet />
   `,
   styles: `
-    .top { background: var(--surface); border-bottom: 1px solid var(--border); }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; color: var(--text); text-decoration: none; }
-    .logo { width: 30px; height: 30px; border-radius: 8px; background: var(--text); display: flex; align-items: center; justify-content: center; }
-    .nav { padding: 8px 12px; border-radius: 6px; color: var(--text-nav); text-decoration: none; display: inline-flex; gap: 8px; align-items: center; }
-    .nav.active { background: var(--accent-soft); color: var(--accent-dark); font-weight: 600; }
+    .top { background: var(--header-bg); color: var(--header-fg); border-bottom: 3px solid var(--brand); }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; color: var(--header-fg); text-decoration: none; }
+    .logo { width: 30px; height: 30px; border-radius: 8px; background: var(--brand); display: flex; align-items: center; justify-content: center; }
+    .nav { padding: 8px 12px; border-radius: 999px; color: var(--header-nav); text-decoration: none; display: inline-flex; gap: 8px; align-items: center; }
+    .nav:hover { color: var(--header-fg); }
+    .nav.active { background: var(--header-active-bg); color: var(--header-fg); font-weight: 600; box-shadow: inset 0 -2px 0 var(--brand); }
     .theme { width: auto; padding: 4px 8px; margin-left: 8px; font-size: 13px; }
     .count { background: var(--red); color: #fff; border-radius: 999px; min-width: 20px; height: 20px; padding: 0 6px; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
   `,

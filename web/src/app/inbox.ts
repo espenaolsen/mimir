@@ -40,14 +40,12 @@ interface Row {
           </p>
         </div>
         <div class="row">
-          <button class="btn" (click)="load()" [disabled]="loading()">
+          <button class="e-btn e-btn--secondary" (click)="load()" [disabled]="loading()"><span class="e-btn__title">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/></svg>
             {{ loading() ? 'Loading…' : 'Refresh' }}
-          </button>
-          <button class="btn" (click)="openLinkDialog()">Review PR by link</button>
-          <button class="btn primary" (click)="startSelected()" [disabled]="selected().size === 0">
-            Review selected ({{ selected().size }})
-          </button>
+          </span></button>
+          <button class="e-btn e-btn--secondary" (click)="openLinkDialog()"><span class="e-btn__title">Review PR by link</span></button>
+          <button class="e-btn e-btn--primary" (click)="startSelected()" [disabled]="selected().size === 0"><span class="e-btn__title">Review selected ({{ selected().size }})</span></button>
         </div>
       </div>
 
@@ -61,8 +59,8 @@ interface Row {
           </label>
           @if (linkError()) { <span class="error-box">{{ linkError() }}</span> }
           <div class="row" style="justify-content: flex-end">
-            <button type="button" class="btn" (click)="linkDlg.close()">Cancel</button>
-            <button type="submit" class="btn primary" [disabled]="!linkText().trim()">Continue</button>
+            <button type="button" class="e-btn e-btn--secondary" (click)="linkDlg.close()"><span class="e-btn__title">Cancel</span></button>
+            <button type="submit" class="e-btn e-btn--primary" [disabled]="!linkText().trim()"><span class="e-btn__title">Continue</span></button>
           </div>
         </form>
       </dialog>
@@ -71,7 +69,7 @@ interface Row {
       @if (api.jiraProjects()?.length === 0) {
         <div class="card pad spread" style="margin-bottom: 16px; border-color: var(--warn-box-border); background: var(--warn-box-bg)">
           <span>Choose your Jira project (for example <span class="mono">TKFLYT</span>) so reviews can pull in the ticket.</span>
-          <a class="btn" routerLink="/settings">Choose Jira project</a>
+          <a class="e-btn e-btn--secondary" routerLink="/settings"><span class="e-btn__title">Choose Jira project</span></a>
         </div>
       }
 
@@ -114,7 +112,7 @@ interface Row {
                   @if (r.pr.jiraKey) { <span class="pill" style="background: var(--accent-soft); color: var(--accent-dark)"><span class="mono">{{ r.pr.jiraKey }}</span></span> }
                   @else { <span class="muted">—</span> }
                 </td>
-                <td class="mono"><span style="color: var(--green)">+{{ r.pr.additions }}</span> <span style="color: var(--red)">−{{ r.pr.deletions }}</span><div class="muted" style="font-family: Inter">{{ r.pr.changedFiles }} files</div></td>
+                <td class="mono"><span style="color: var(--green)">+{{ r.pr.additions }}</span> <span style="color: var(--red)">−{{ r.pr.deletions }}</span><div class="muted" style="font-family: inherit">{{ r.pr.changedFiles }} files</div></td>
                 <td class="muted">{{ ago(r.pr.updatedAt) }}</td>
                 <td>
                   <span class="pill {{ r.cls }}">
@@ -125,13 +123,13 @@ interface Row {
                 </td>
                 <td style="text-align: right">
                   @if (!r.s) {
-                    <button class="btn primary" (click)="start([r.pr])">Start review</button>
+                    <button class="e-btn e-btn--primary" (click)="start([r.pr])"><span class="e-btn__title">Start review</span></button>
                   } @else if (busy(r)) {
-                    <button class="btn" disabled>Reviewing…</button>
+                    <button class="e-btn e-btn--secondary" disabled><span class="e-btn__title">Reviewing…</span></button>
                   } @else if (r.s.status === 'failed' || r.stale || r.s.incomplete) {
-                    <button class="btn" (click)="start([r.pr])">Re-run</button>
+                    <button class="e-btn e-btn--secondary" (click)="start([r.pr])"><span class="e-btn__title">Re-run</span></button>
                   } @else {
-                    <a class="btn" [class.primary]="r.s.needsAttention" [routerLink]="link(r.pr)">Open</a>
+                    <a class="e-btn" [class.e-btn--primary]="r.s.needsAttention" [class.e-btn--secondary]="!(r.s.needsAttention)" [routerLink]="link(r.pr)"><span class="e-btn__title">Open</span></a>
                   }
                 </td>
               </tr>
