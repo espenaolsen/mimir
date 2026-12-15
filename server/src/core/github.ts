@@ -58,6 +58,7 @@ export async function listMyPrs(
           author: pr.user?.login ?? 'unknown',
           url: pr.html_url,
           draft: pr.draft ?? false,
+          createdAt: pr.created_at,
           updatedAt: pr.updated_at,
           headSha: pr.head.sha,
           additions: pr.additions,

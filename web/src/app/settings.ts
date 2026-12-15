@@ -12,6 +12,21 @@ const KEY = /^[A-Z][A-Z0-9_]{1,19}$/;
 
       <section class="card pad stack">
         <div>
+          <h2 style="font-size: 16px; margin-bottom: 4px">Automatic reviews</h2>
+          <p class="muted" style="margin: 0">
+            Every 10 minutes, check for new PRs (review requested or assigned, not drafts or Renovate), review them and
+            <strong>post the result to GitHub without asking</strong>. Only PRs opened after you turn this on are included.
+          </p>
+        </div>
+        <label class="row" style="gap: 8px; cursor: pointer">
+          <input type="checkbox" [checked]="api.autoReview()" (change)="setAuto($any($event.target).checked)" />
+          Review new PRs automatically
+        </label>
+        @if (autoStatus()) { <p style="margin: 0; font-size: 13px" class="muted">{{ autoStatus() }}</p> }
+      </section>
+
+      <section class="card pad stack" style="margin-top: 16px">
+        <div>
           <h2 style="font-size: 16px; margin-bottom: 4px">Jira projects</h2>
           <p class="muted" style="margin: 0">
             Reviews look for keys from these projects in the PR description, title and branch name.
@@ -102,6 +117,16 @@ const KEY = /^[A-Z][A-Z0-9_]{1,19}$/;
 })
 export class Settings {
   private readonly api = inject(Api);
+  protected readonly autoStatus = signal<string | null>(null);
+
+  protected async setAuto(enabled: boolean) {
+    try {
+      await this.api.saveAutoReview(enabled);
+      this.autoStatus.set(enabled ? 'On. New PRs are reviewed and posted automatically.' : 'Off.');
+    } catch (e) {
+      this.autoStatus.set((e as Error).message);
+    }
+  }
   protected readonly selected = computed(() => this.api.jiraProjects() ?? []);
   protected readonly available = signal<{ key: string; name: string }[]>([]);
   protected readonly listError = signal<string | null>(null);

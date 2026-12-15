@@ -21,6 +21,8 @@ import { renderPrompt, type AnalysisInput, type ModelChoice, type RawAnalysis } 
 import { buildInstructions } from './prompts.js';
 import type { InlineComment } from './github.js';
 
+const AUTO_REVIEW_INTERVAL_MS = 10 * 60_000;
+
 /** Everything that talks to the outside world. Swapped for fakes in demo mode. */
 export interface Services {
   listMyPrs(findJiraKey: (texts: string[]) => string | null, isHidden: (repo: string) => boolean): Promise<{ prs: InboxPr[]; hidden: number }>;
@@ -77,6 +79,66 @@ export class ReviewService {
       }
     }
     this.pump();
+    if (config.autoReview) this.startAutoReview();
+  }
+
+  private autoTimer: NodeJS.Timeout | null = null;
+  private autoPolling = false;
+
+  private startAutoReview() {
+    if (this.autoTimer) return;
+    this.autoTimer = setInterval(() => void this.autoReviewNow(), AUTO_REVIEW_INTERVAL_MS);
+    this.autoTimer.unref();
+    void this.autoReviewNow();
+  }
+
+  /** Turns the auto-review switch on or off. Only PRs created after it was turned on are reviewed. */
+  setAutoReview(enabled: boolean): boolean {
+    if (enabled === this.config.autoReview) return enabled;
+    this.config.autoReview = enabled;
+    if (enabled) {
+      this.config.autoReviewSince = new Date().toISOString();
+      this.startAutoReview();
+    } else if (this.autoTimer) {
+      clearInterval(this.autoTimer);
+      this.autoTimer = null;
+    }
+    saveConfig(this.config);
+    return enabled;
+  }
+
+  /** Queues a review for every new PR (review requested or assigned, not draft) that has none yet. */
+  async autoReviewNow(): Promise<void> {
+    if (this.autoPolling || !this.config.autoReview) return;
+    this.autoPolling = true;
+    try {
+      const since = this.config.autoReviewSince ?? '';
+      const { prs } = await this.services.listMyPrs(this.findKey, (repo) => this.isHidden(repo));
+      for (const pr of prs) {
+        if (pr.draft || pr.createdAt <= since || store.get(pr)) continue;
+        if (!pr.reasons.some((r) => r === 'review-requested' || r === 'assigned')) continue;
+        this.enqueue(pr, pr.title, pr.url, pr.headSha, this.config.model, this.config.reasoningEffort);
+        const queued = store.get(pr);
+        if (queued) {
+          queued.autoPublish = true;
+          this.save(queued);
+        }
+      }
+    } catch (err) {
+      console.warn(`Auto-review check failed: ${(err as Error).message}`);
+    } finally {
+      this.autoPolling = false;
+    }
+  }
+
+  private async autoPublish(r: ReviewRecord): Promise<void> {
+    if (!r.autoPublish || !r.result || r.incomplete) return;
+    try {
+      await this.publish(r, { event: 'COMMENT', body: r.result.summary, include: r.result.findings.map((f) => f.id) });
+    } catch (err) {
+      r.error = `Auto-publish failed: ${(err as Error).message}`;
+      this.save(r);
+    }
   }
 
   async inbox(): Promise<{ prs: InboxPr[]; reviews: ReviewSummary[]; hidden: number }> {
@@ -387,6 +449,7 @@ export class ReviewService {
       r.completedAt = new Date().toISOString();
       r.seenAt = null;
       this.save(r);
+      await this.autoPublish(r);
     } catch (err) {
       r.status = 'failed';
       r.step = null;
