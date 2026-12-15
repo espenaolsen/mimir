@@ -8,7 +8,7 @@ export type JobStatus = 'queued' | 'running' | 'completed' | 'failed';
 export interface PrRef { owner: string; repo: string; number: number; }
 
 export interface InboxPr extends PrRef {
-  title: string; author: string; url: string; draft: boolean; updatedAt: string; headSha: string;
+  title: string; author: string; url: string; draft: boolean; createdAt?: string; updatedAt: string; headSha: string;
   additions: number; deletions: number; changedFiles: number; jiraKey: string | null;
   reasons: ('review-requested' | 'assigned' | 'authored')[];
 }
@@ -95,15 +95,17 @@ export class Api {
   readonly jiraProjects = signal<string[] | null>(null);
   /** Repo-name prefixes hidden from the app, e.g. ["convey"]. */
   readonly hiddenSystems = signal<string[]>([]);
+  readonly autoReview = signal(false);
   readonly attentionCount = computed(() => Object.values(this.summaries()).filter((s) => s.needsAttention).length);
   private lastStatus = new Map<string, JobStatus>();
 
   constructor() {
-    this.request<{ tags: string[]; jiraProjects: string[]; hiddenSystems: string[] }>('GET', '/api/config')
+    this.request<{ tags: string[]; jiraProjects: string[]; hiddenSystems: string[]; autoReview: boolean }>('GET', '/api/config')
       .then((c) => {
         this.tags.set(c.tags);
         this.jiraProjects.set(c.jiraProjects);
         this.hiddenSystems.set(c.hiddenSystems);
+        this.autoReview.set(c.autoReview);
       })
       .catch(() => {});
     this.listen();
@@ -158,6 +160,11 @@ export class Api {
   async saveJiraProjects(keys: string[]) {
     const res = await this.request<{ jiraProjects: string[] }>('PUT', '/api/config/jira-projects', { keys });
     this.jiraProjects.set(res.jiraProjects);
+  }
+
+  async saveAutoReview(enabled: boolean) {
+    const res = await this.request<{ autoReview: boolean }>('PUT', '/api/config/auto-review', { enabled });
+    this.autoReview.set(res.autoReview);
   }
 
   async saveHiddenSystems(systems: string[]) {

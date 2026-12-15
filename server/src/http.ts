@@ -47,8 +47,12 @@ export function createApp(service: ReviewService, opts: HttpOptions): Hono {
   });
 
   app.get('/api/config', (c) =>
-    c.json({ tags: service.config.tags, jiraProjects: service.config.jiraProjects, hiddenSystems: service.config.hiddenSystems }),
+    c.json({ tags: service.config.tags, jiraProjects: service.config.jiraProjects, hiddenSystems: service.config.hiddenSystems, autoReview: service.config.autoReview }),
   );
+  app.put('/api/config/auto-review', async (c) => {
+    const { enabled } = await c.req.json<{ enabled: boolean }>();
+    return c.json({ autoReview: service.setAutoReview(enabled === true) });
+  });
   app.put('/api/config/hidden-systems', async (c) => {
     const { systems } = await c.req.json<{ systems: string[] }>();
     return c.json({ hiddenSystems: service.setHiddenSystems(Array.isArray(systems) ? systems : []) });

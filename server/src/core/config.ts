@@ -23,6 +23,10 @@ export interface AppConfig {
   focus: string[];
   /** Include the repo's .github/copilot-instructions.md in the instructions. */
   useRepoInstructions: boolean;
+  /** Review every new PR automatically (checked every 10 minutes) and post the result to GitHub. */
+  autoReview: boolean;
+  /** PRs created before this are not auto-reviewed. Set when the switch is turned on. */
+  autoReviewSince: string | null;
   /** Port for the local server. */
   port: number;
   /** Files whose diffs are left out of the analysis (simple glob: * and **). */
@@ -56,6 +60,8 @@ const DEFAULTS: AppConfig = {
   reasoningEffort: null,
   focus: [],
   useRepoInstructions: true,
+  autoReview: false,
+  autoReviewSince: null,
   port: 4317,
   ignoreFiles: ['**/package-lock.json', '**/pnpm-lock.yaml', '**/yarn.lock', '**/packages.lock.json', '**/*.min.js', '**/Migrations/**', '**/*.Designer.cs', '**/*.snap'],
   maxDiffChars: 200_000,

@@ -15,6 +15,7 @@ export interface InboxPr extends PrRef {
   author: string;
   url: string;
   draft: boolean;
+  createdAt: string;
   updatedAt: string;
   headSha: string;
   additions: number;
@@ -189,6 +190,8 @@ export interface ReviewRecord extends PrRef {
   usage?: ReviewUsage | null;
   /** Why the finished review looks incomplete (model returned next to nothing), or null/absent when it looks fine. */
   incomplete?: string | null;
+  /** Started by the auto-review switch: the finished review is posted to GitHub without triage. */
+  autoPublish?: boolean;
   queuedAt: string;
   completedAt: string | null;
   /** Last time you opened the completed review. */
